@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACT Validation — Vedanta Budget Planning &amp; ACT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/design-system.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <style>
+    /* ── Page Header Strip (entity toggle) ── */
+    .page-header-strip { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-5); }
+    .page-header-strip-left { display:flex; flex-direction:column; gap:2px; }
+    .fiscal-badge { font-size:var(--text-xs); font-weight:var(--font-semibold); color:var(--color-gray-500); background:var(--color-gray-100); border:1px solid var(--color-gray-200); border-radius:var(--radius-full); padding:4px 12px; white-space:nowrap; }
+    .bu-toggle-box { display:flex; align-items:center; gap:var(--space-2); }
+    .bu-toggle-label { font-size:var(--text-xs); font-weight:var(--font-semibold); text-transform:uppercase; letter-spacing:0.07em; color:var(--color-gray-400); }
+    .bu-toggle { display:flex; background:var(--color-gray-100); border:1px solid var(--color-gray-200); border-radius:var(--radius-full); padding:3px; gap:2px; }
+    .bu-toggle-btn { padding:5px 16px; border-radius:999px; border:none; background:transparent; font-size:var(--text-xs); font-weight:var(--font-bold); letter-spacing:0.06em; color:var(--color-gray-500); cursor:pointer; transition:all var(--transition-fast); }
+    .bu-toggle-btn.active { background:var(--color-kpmg-blue); color:#fff; box-shadow:0 1px 4px rgba(0,51,141,0.18); }
+
+    /* ── Split Panel Layout ── */
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    /* ── Request Meta ── */
+    .req-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-1) var(--space-5);
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .req-meta-item {}
+
+    .req-meta-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-gray-400);
+      margin-bottom: 2px;
+    }
+
+    .req-meta-value {
+      font-size: var(--text-sm);
+      color: var(--color-gray-800);
+      font-weight: var(--font-medium);
+    }
+
+    .req-meta-value.mono {
+      font-family: var(--font-mono);
+      font-weight: var(--font-semibold);
+    }
+
+    .req-meta-value.amount {
+      font-family: var(--font-mono);
+      font-size: var(--text-lg);
+      font-weight: var(--font-bold);
+      color: var(--color-kpmg-blue);
+    }
+
+    /* ── Evidence Thumbnails ── */
+    .evidence-thumbs {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      padding: 0 var(--space-5) var(--space-4);
+    }
+
+    .evidence-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-gray-200);
+      background: var(--color-gray-50);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-size: 10px;
+      color: var(--color-gray-500);
+      text-align: center;
+      padding: 4px;
+    }
+
+    .evidence-thumb:hover {
+      border-color: var(--color-medium-blue);
+      background: var(--color-info-bg);
+      color: var(--color-medium-blue);
+    }
+
+    /* ── Score Bar ── */
+    .score-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-5);
+      background: var(--color-gray-50);
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+
+    .score-bar-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .score-number {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: var(--font-bold);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: var(--text-xs);
+      color: var(--color-gray-500);
+      font-weight: var(--font-medium);
+      margin-left: var(--space-1);
+    }
+
+    .score-bar-track {
+      width: 100%;
+      height: 14px;
+      background: var(--color-gray-200);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, #B45309 0%, #D97706 100%);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-tag {
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+      padding: var(--space-1) var(--space-4);
+      border-radius: var(--radius-full);
+    }
+
+    .score-tag.amber {
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning-border);
+    }
+
+    .score-tag.green {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+    }
+
+    .score-tag.red {
+      background: var(--color-danger-bg);
+      color: var(--color-danger);
+      border: 1px solid var(--color-danger-border);
+    }
+
+    /* ── Check list ── */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--color-gray-100);
+      transition: background var(--transition-fast);
+    }
+
+    .check-item:last-child { border-bottom: none; }
+    .check-item:hover { background: var(--color-gray-50); }
+
+    .check-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-icon.pass  { background: var(--color-success-bg); color: var(--color-success); }
+    .check-icon.fail  { background: var(--color-danger-bg); color: var(--color-danger); }
+    .check-icon.warn  { background: var(--color-warning-bg); color: var(--color-warning); }
+    .check-icon.info  { background: var(--color-info-bg); color: var(--color-info); }
+
+    .check-body { flex: 1; }
+
+    .check-name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-gray-800);
+      margin-bottom: 2px;
+    }
+
+    .check-detail {
+      font-size: var(--text-xs);
+      color: var(--color-gray-500);
+      line-height: 1.4;
+    }
+
+    .check-detail strong { color: var(--color-gray-700); }
+
+    /* ── AI Recommendation callout ── */
+    .ai-callout {
+      margin: 0 var(--space-5) var(--space-4);
+      padding: var(--space-4);
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      border: 1px solid #C7D2FE;
+      border-radius: var(--radius-lg);
+      border-left: 4px solid var(--color-violet);
+    }
+
+    .ai-callout-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .ai-callout-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      background: var(--color-violet);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .ai-callout-title {
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-violet);
+    }
+
+    .ai-callout-text {
+      font-size: var(--text-sm);
+      color: #3730A3;
+      font-weight: var(--font-medium);
+      line-height: 1.5;
+    }
+
+    .ai-callout-reasoning {
+      font-size: var(--text-xs);
+      color: #6366F1;
+      margin-top: var(--space-2);
+      line-height: 1.4;
+    }
+
+    /* ── Risk Level ── */
+    .risk-level-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      background: var(--color-gray-50);
+      border-top: 1px solid var(--color-gray-200);
+      margin-top: auto;
+    }
+
+    .risk-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-gray-500);
+    }
+
+    .risk-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .risk-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .risk-dot.active.low      { background: var(--color-success-border); }
+    .risk-dot.active.medium   { background: var(--color-warning-border); }
+    .risk-dot.active.high     { background: #EF4444; }
+    .risk-dot.active.critical { background: var(--color-danger); }
+    .risk-dot:not(.active)    { background: var(--color-gray-300); }
+
+    .risk-name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+      color: var(--color-warning);
+    }
+
+    /* ── What-If Button ── */
+    .whatif-btn-wrap {
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--color-gray-200);
+    }
+
+    /* ── What-If Modal ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 780px;
+      max-width: 96vw;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-gray-200);
+      position: sticky;
+      top: 0;
+      background: var(--color-white);
+      z-index: 10;
+    }
+
+    .modal-title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-bold);
+      color: var(--color-gray-900);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--color-gray-100);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-gray-600);
+      font-size: 16px;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-close:hover { background: var(--color-gray-200); color: var(--color-gray-900); }
+
+    .modal-body {
+      padding: var(--space-5) var(--space-6);
+    }
+
+    .whatif-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+
+    .whatif-scenario {
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--color-gray-200);
+      overflow: hidden;
+    }
+
+    .whatif-scenario.approve {
+      border-color: var(--color-success-border);
+    }
+
+    .whatif-scenario.reject {
+      border-color: var(--color-danger-border);
+    }
+
+    .whatif-scenario-header {
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .whatif-scenario.approve .whatif-scenario-header {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+    }
+
+    .whatif-scenario.reject .whatif-scenario-header {
+      background: var(--color-danger-bg);
+      color: var(--color-danger);
+    }
+
+    .whatif-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2) var(--space-4);
+      border-bottom: 1px solid var(--color-gray-100);
+      font-size: var(--text-xs);
+    }
+
+    .whatif-stat:last-child { border-bottom: none; }
+
+    .whatif-stat-label { color: var(--color-gray-500); }
+    .whatif-stat-value { font-family: var(--font-mono); font-weight: var(--font-semibold); color: var(--color-gray-800); }
+    .whatif-stat-value.green { color: var(--color-success); }
+    .whatif-stat-value.red   { color: var(--color-danger); }
+    .whatif-stat-value.amber { color: var(--color-warning); }
+
+    /* ── Status bar (top of right panel) ── */
+    .validation-status-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-5);
+      background: var(--color-kpmg-blue);
+      color: white;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .validation-status-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+    }
+
+    .validation-status-value {
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+    }
+
+    /* ── Justification block ── */
+    .justification-block {
+      background: var(--color-gray-50);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-gray-700);
+      line-height: 1.6;
+      margin: 0 var(--space-5) var(--space-4);
+      border-left: 3px solid var(--color-gray-300);
+    }
+
+    @media (max-width: 1200px) {
+      .split-panel { grid-template-columns: 1fr; }
+    }
+
+    /* ── Agentic Review Workspace ── */
+    #agenticWorkspace {
+      background: var(--color-white);
+      border: 1px solid var(--color-gray-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .agentic-workspace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      background: linear-gradient(135deg, var(--color-kpmg-blue) 0%, var(--color-medium-blue) 100%);
+      color: white;
+    }
+
+    .agentic-workspace-title {
+      font-size: var(--text-base);
+      font-weight: var(--font-bold);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .agentic-pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 0 0 rgba(74,222,128,0.6);
+      animation: agenticPulse 1.6s infinite;
+    }
+
+    @keyframes agenticPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(74,222,128,0.6); }
+      70%  { box-shadow: 0 0 0 8px rgba(74,222,128,0); }
+      100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+    }
+
+    .agentic-split {
+      display: grid;
+      grid-template-columns: 62% 38%;
+      height: 720px;
+    }
+
+    .agentic-left {
+      border-right: 1px solid var(--color-gray-200);
+      padding: var(--space-4);
+      background: #FAFBFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      height: 720px;
+    }
+
+    .agentic-right {
+      padding: var(--space-4);
+      background: var(--color-white);
+      overflow-y: auto;
+      height: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .agentic-meta-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--color-gray-100);
+      margin-bottom: var(--space-4);
+    }
+
+    .agentic-agent-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--color-info-bg);
+      border: 1.5px solid var(--color-info-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .agentic-agent-name {
+      font-size: var(--text-base);
+      font-weight: var(--font-bold);
+      color: var(--color-gray-900);
+      line-height: 1.2;
+    }
+
+    .agentic-agent-status {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      margin-top: 3px;
+      display: inline-block;
+    }
+
+    .agentic-agent-status.running {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+
+    .agentic-agent-status.complete {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+    }
+
+    .agentic-agent-status.warning {
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning-border);
+    }
+
+    .agentic-meta-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .agentic-meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .agentic-meta-label {
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-gray-400);
+    }
+
+    .agentic-meta-value {
+      font-size: var(--text-sm);
+      color: var(--color-gray-800);
+      font-weight: var(--font-medium);
+      line-height: 1.5;
+    }
+
+    .agentic-meta-value.mono {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+    }
+
+    .agentic-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--color-gray-50);
+      border: 1px solid var(--color-gray-100);
+    }
+
+    .agentic-check-row.pass  { background: var(--color-success-bg); border-color: var(--color-success-border); }
+    .agentic-check-row.warn  { background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+    .agentic-check-row.fail  { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+
+    .agentic-check-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .agentic-check-text {
+      font-size: var(--text-xs);
+      color: var(--color-gray-700);
+      line-height: 1.5;
+    }
+
+    .agentic-insight-box {
+      padding: var(--space-3) var(--space-4);
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      border: 1px solid #C7D2FE;
+      border-left: 3px solid #6366F1;
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs);
+      color: #3730A3;
+      line-height: 1.6;
+    }
+
+    .agentic-verdict-box {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 2px solid;
+      margin-top: var(--space-2);
+    }
+
+    .agentic-verdict-box.pass {
+      background: var(--color-success-bg);
+      border-color: var(--color-success-border);
+    }
+
+    .agentic-verdict-box.warn {
+      background: var(--color-warning-bg);
+      border-color: var(--color-warning-border);
+    }
+
+    .agentic-verdict-title {
+      font-size: var(--text-base);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-2);
+    }
+
+    .agentic-verdict-box.pass .agentic-verdict-title { color: var(--color-success); }
+    .agentic-verdict-box.warn .agentic-verdict-title { color: var(--color-warning); }
+
+    .agentic-verdict-narrative {
+      font-size: var(--text-xs);
+      line-height: 1.6;
+      color: var(--color-gray-700);
+    }
+
+    /* D3 Node animations */
+    @keyframes nodeGlow {
+      0%   { filter: drop-shadow(0 0 4px rgba(59,130,246,0.4)); }
+      50%  { filter: drop-shadow(0 0 10px rgba(59,130,246,0.8)); }
+      100% { filter: drop-shadow(0 0 4px rgba(59,130,246,0.4)); }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    @keyframes metaFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes doaCardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .meta-fade-in {
+      animation: metaFadeIn 0.4s ease forwards;
+    }
+
+    .flow-edge-active {
+      animation: dashFlow 0.5s linear infinite;
+    }
+
+    .node-running {
+      animation: nodeGlow 1.2s ease-in-out infinite;
+    }
+
+    /* DOA summary table */
+    #doaSummaryTable {
+      display: none;
+      border-top: 1px solid var(--color-gray-200);
+      padding: var(--space-5);
+      animation: metaFadeIn 0.5s ease forwards;
+    }
+
+    .doa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    .doa-table th {
+      background: var(--color-kpmg-blue);
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .doa-table th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+    .doa-table th:last-child  { border-radius: 0 var(--radius-sm) 0 0; }
+
+    .doa-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--color-gray-100);
+      color: var(--color-gray-800);
+      vertical-align: middle;
+    }
+
+    .doa-table tr:last-child td { border-bottom: none; }
+    .doa-table tr:hover td { background: var(--color-gray-50); }
+
+    .doa-table td.mono {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+    }
+
+    .doa-action-btn {
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: 1.5px solid;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .doa-action-btn.approve {
+      background: var(--color-success-bg);
+      border-color: var(--color-success-border);
+      color: var(--color-success);
+    }
+
+    .doa-action-btn.approve:hover { background: #d1fae5; }
+
+    .doa-action-btn.clarify {
+      background: var(--color-gray-50);
+      border-color: var(--color-gray-300);
+      color: var(--color-gray-700);
+    }
+
+    .doa-action-btn.clarify:hover { background: var(--color-gray-100); }
+
+    .doa-action-btn.reject {
+      background: var(--color-white);
+      border-color: var(--color-danger-border);
+      color: var(--color-danger);
+    }
+
+    .doa-action-btn.reject:hover { background: var(--color-danger-bg); }
+
+    .doa-table-row-animate {
+      animation: metaFadeIn 0.5s ease forwards;
+    }
+
+    .validation-cluster-rect {
+      fill: #F0F4FF;
+      stroke: #6366F1;
+      stroke-width: 1.5;
+      stroke-dasharray: 6,4;
+      rx: 10;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="1" width="7" height="7" rx="1.5" fill="white" opacity="0.9"/>
+          <rect x="10" y="1" width="7" height="7" rx="1.5" fill="white" opacity="0.6"/>
+          <rect x="1" y="10" width="7" height="7" rx="1.5" fill="white" opacity="0.6"/>
+          <rect x="10" y="10" width="7" height="7" rx="1.5" fill="white" opacity="0.35"/>
+        </svg>
+      </div>
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-brand">Vedanta</span>
+        <span class="sidebar-logo-product">Budget Planning &amp; ACT</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav" role="navigation">
+
+      <a class="nav-item" href="budgeting_application.html" data-page="budgeting_application" data-label="Budgeting Application">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="5" y1="5.5" x2="11" y2="5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="5" y1="10.5" x2="8.5" y2="10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="nav-item-text"><em>Budgeting Application</em></span>
+      </a>
+
+      <a class="nav-item" href="dashboard.html" data-page="dashboard" data-label="Spend Request">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor" opacity="0.9"/>
+            <rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor" opacity="0.7"/>
+            <rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor" opacity="0.7"/>
+            <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" opacity="0.5"/>
+          </svg>
+        </span>
+        <span class="nav-item-text">Spend Request</span>
+      </a>
+
+      <a class="nav-item" href="approval-queue.html" data-page="approval-queue" data-label="DOA Validations">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5 8.2l2 2L11 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="nav-item-text">DOA Validations</span>
+        <span class="nav-item-badge">47</span>
+      </a>
+
+      <a class="nav-item" href="validation-panel.html" data-page="validation-panel" data-label="DOA Approval">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1.5L2 4v4c0 3.3 2.6 5.7 6 6.5C12.4 13.7 14 11.3 14 8V4L8 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M5.5 8l1.8 1.8L10.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="nav-item-text">DOA Approval</span>
+      </a>
+
+      <a class="nav-item" href="analytics-dashboard.html" data-page="analytics-dashboard" data-label="Reports (Eval 360)">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="9" width="3" height="5.5" rx="0.8" fill="currentColor" opacity="0.5"/>
+            <rect x="6.5" y="5.5" width="3" height="9" rx="0.8" fill="currentColor" opacity="0.75"/>
+            <rect x="11.5" y="2" width="3" height="12.5" rx="0.8" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-item-text">Reports (Eval 360)</span>
+      </a>
+
+      <a class="nav-item" href="audit-logs.html" data-page="audit-logs" data-label="Audit &amp; Logs">
+        <span class="nav-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="4" y="7" width="8" height="7.5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="8" cy="10.5" r="1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-item-text">Audit &amp; Logs</span>
+      </a>
+
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" style="pointer-events:none;cursor:default;">
+        <div class="sidebar-user-avatar">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">User</div>
+        </div>
+      </div>
+      <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Logout">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>
+          <path d="M10 11l3-3-3-3"/>
+          <path d="M13 8H6"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══════════════════ HEADER ═══════════════════ -->
+  <header class="header" id="appHeader" role="banner">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="2" y1="4.5" x2="16" y2="4.5"/><line x1="2" y1="9" x2="16" y2="9"/><line x1="2" y1="13.5" x2="16" y2="13.5"/>
+      </svg>
+    </button>
+    <img src="../VEDL.NS_BIG.svg" alt="Vedanta" class="header-logo" style="height:32px;width:auto;display:block;" />
+    <nav class="header-breadcrumb" aria-label="Breadcrumb">
+      <a href="dashboard.html" style="color:inherit;text-decoration:none;">Home</a>
+      <span class="header-breadcrumb-separator">›</span>
+      <span>DOA Approval</span>
+      <span class="header-breadcrumb-separator">›</span>
+      <span class="header-breadcrumb-current">REQ-20243</span>
+    </nav>
+    <div class="header-search" role="search">
+      <span class="header-search-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="4.5"/><line x1="9.5" y1="9.5" x2="12.5" y2="12.5" stroke-linecap="round"/></svg></span>
+      <input type="search" placeholder="Search requests, cost centers, GL accounts…" aria-label="Search" />
+    </div>
+    <div class="header-actions">
+      <button class="header-icon-btn" aria-label="Help"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"/><path d="M6.8 6.8a2.2 2.2 0 114.4 0c0 1.3-2.2 2-2.2 3.2" stroke-linecap="round"/><circle cx="9" cy="13" r="0.8" fill="currentColor" stroke="none"/></svg></button>
+      <div style="position:relative;">
+        <button class="header-icon-btn" aria-label="5 notifications">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.5a5.5 5.5 0 00-5.5 5.5c0 3-1.5 4.5-1.5 4.5h14s-1.5-1.5-1.5-4.5A5.5 5.5 0 009 1.5z" stroke-linejoin="round"/><path d="M7.3 14.5a1.7 1.7 0 003.4 0" stroke-linecap="round"/></svg>
+          <span class="notif-badge">5</span>
+        </button>
+      </div>
+      <div class="header-user" style="flex-direction:column;align-items:center;gap:3px;cursor:default;pointer-events:none;">
+        <div class="header-user-avatar" style="width:34px;height:34px;border-radius:50%;background:#F1F5F9;border:1.5px solid #CBD5E1;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:center;color:#475569;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div style="font-size:10px;font-weight:600;color:#0F172A;white-space:nowrap;">User</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ CONTENT ═══════════════════ -->
+  <main class="main-content" id="mainContent" role="main">
+    <div class="content-area">
+
+      <!-- Page header -->
+      <div class="page-header-strip">
+        <div class="page-header-strip-left">
+          <h1 style="font-size:var(--text-2xl);font-weight:var(--font-bold);color:var(--color-gray-900);margin:0;">DOA Approval</h1>
+          <p style="font-size:var(--text-sm);color:var(--color-gray-500);margin:0;">
+            Request REQ-20243 — Analysed by ACT v3.2 &nbsp;·&nbsp; Completed 22 Mar 2025, 10:24 IST
+          </p>
+        </div>
+        <div class="bu-toggle-box">
+          <span class="bu-toggle-label">Entity</span>
+          <div class="bu-toggle" role="group" aria-label="Business unit selector">
+            <button class="bu-toggle-btn active" type="button" onclick="switchEntityVP('Zinc')">ZINC</button>
+            <button class="bu-toggle-btn" type="button" onclick="switchEntityVP('Aluminium')">ALUMINIUM</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-2);align-items:center;">
+          <button class="btn btn-sm btn-ghost" onclick="window.location.href='approval-queue.html?entity='+currentVPEntity">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2L3 6.5 8 11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to Queue
+          </button>
+          <button class="btn btn-sm btn-secondary">Download Report</button>
+        </div>
+      </div>
+
+
+      <!-- ── Submitted from DoA Queue ── -->
+      <div id="doaSubmittedSection" style="display:none;margin-bottom:var(--space-5);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3);">
+          <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);">Submitted for DoA Review</div>
+          <button onclick="clearDoaSubmitted()" style="font-size:11px;color:var(--color-gray-400);background:none;border:1px solid var(--color-gray-200);border-radius:var(--radius-md);padding:2px 10px;cursor:pointer;transition:all 150ms;" onmouseover="this.style.color='var(--color-danger)';this.style.borderColor='var(--color-danger)';" onmouseout="this.style.color='var(--color-gray-400)';this.style.borderColor='var(--color-gray-200)';">Clear</button>
+        </div>
+        <div id="doaSubmittedList" style="display:flex;flex-direction:column;gap:var(--space-2);"></div>
+      </div>
+
+      <!-- ── Agentic Review Workspaces (accordion) ── -->
+      <div id="agenticWorkspacesList" style="display:flex;flex-direction:column;gap:12px;margin-bottom:var(--space-5);"></div>
+
+      <!-- DOA decisions container (populated per-PR by showDoaSummaryTable) -->
+      <div id="doaSummaryTable" style="display:none;flex-direction:column;gap:12px;margin-bottom:var(--space-5);"></div>
+
+      <!-- Split panel (removed) -->
+      <div style="display:none;">
+
+          <div style="padding:var(--space-4) var(--space-5) var(--space-3);border-bottom:1px solid var(--color-gray-200);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);margin-bottom:4px;">Request Summary</div>
+                <div style="font-size:var(--text-lg);font-weight:var(--font-bold);color:var(--color-gray-900);">REQ-20243</div>
+              </div>
+              <span class="badge badge-pending">Pending Approval</span>
+            </div>
+          </div>
+
+          <div class="req-meta-grid">
+            <div class="req-meta-item" style="grid-column:1/-1;">
+              <div class="req-meta-label">Requested Amount</div>
+              <div class="req-meta-value amount">₹78,50,000</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Request Type</div>
+              <div class="req-meta-value">Machinery &amp; Equipment</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Urgency</div>
+              <div class="req-meta-value"><span class="badge badge-at-risk">Normal</span></div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Requestor</div>
+              <div class="req-meta-value">Rohit Bhatia</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Department</div>
+              <div class="req-meta-value">Power Plant Operations</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Cost Centre</div>
+              <div class="req-meta-value mono">CC-2018 — Smelter Unit Opex</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">GL Account</div>
+              <div class="req-meta-value mono">GL-5100</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Vendor</div>
+              <div class="req-meta-value">Thermax Engineering Pvt Ltd</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">SAP WBS Element</div>
+              <div class="req-meta-value mono">VDL-SM-2025-07</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Submitted</div>
+              <div class="req-meta-value">22 Mar 2025, 10:22 IST</div>
+            </div>
+            <div class="req-meta-item">
+              <div class="req-meta-label">Required By</div>
+              <div class="req-meta-value">15 Apr 2025</div>
+            </div>
+          </div>
+
+          <div style="padding:0 var(--space-5) var(--space-3);border-top:1px solid var(--color-gray-100);">
+            <div class="req-meta-label" style="margin-top:var(--space-3);">Business Justification</div>
+          </div>
+
+          <div class="justification-block">
+            Replacement of the main transformer unit in Block B of the Power Plant Smelter. The existing unit has exceeded its 15-year operational life and recent inspections indicate insulation degradation posing a safety and production risk. Delay beyond April 2025 will result in mandatory shutdown of Furnace Line 2, directly impacting ₹12 Cr per month of production output. Three competitive quotes have been obtained.
+          </div>
+
+          <!-- Evidence thumbnails -->
+          <div style="padding:0 var(--space-5) var(--space-2);">
+            <div class="req-meta-label">Attached Evidence (3 files)</div>
+          </div>
+          <div class="evidence-thumbs">
+            <div class="evidence-thumb" role="button" tabindex="0" aria-label="Open Thermax Quote PDF">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="1" width="14" height="18" rx="2"/><line x1="6" y1="6" x2="14" y2="6"/><line x1="6" y1="9" x2="14" y2="9"/><line x1="6" y1="12" x2="10" y2="12"/></svg>
+              Thermax<br>Quote
+            </div>
+            <div class="evidence-thumb" role="button" tabindex="0" aria-label="Open Inspection Report PDF">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="1" width="14" height="18" rx="2"/><line x1="6" y1="6" x2="14" y2="6"/><line x1="6" y1="9" x2="14" y2="9"/><line x1="6" y1="12" x2="10" y2="12"/></svg>
+              Inspection<br>Report
+            </div>
+            <div class="evidence-thumb" role="button" tabindex="0" aria-label="Open Vendor Analysis XLSX">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="1" width="14" height="18" rx="2"/><line x1="6" y1="6" x2="14" y2="6"/><line x1="6" y1="9" x2="14" y2="9"/><line x1="6" y1="12" x2="10" y2="12"/></svg>
+              Vendor<br>Analysis
+            </div>
+          </div>
+
+          <div style="padding:var(--space-4) var(--space-5);border-top:1px solid var(--color-gray-200);">
+            <div style="font-size:var(--text-xs);color:var(--color-gray-500);line-height:1.5;">
+              <strong>Audit Trail:</strong> Submitted by Rohit Bhatia on 22 Mar 2025 10:22 IST &rarr; ACT Validation started 10:22 IST &rarr; Validation completed 10:24 IST &rarr; Routed to approval queue.
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RIGHT: Validation Results (removed) ── -->
+        <div style="display:none;">
+          <div>
+
+            <div class="validation-status-bar">
+              <div>
+                <div class="validation-status-label">ACT Engine v3.2</div>
+                <div class="validation-status-value">Validation Complete — 8 checks performed</div>
+              </div>
+              <div style="margin-left:auto;font-size:var(--text-xs);opacity:0.7;">22 Mar 2025 · 10:24 IST</div>
+            </div>
+
+            <div class="score-gauge-wrap">
+              <div class="score-bar-header">
+                <div>
+                  <span class="score-number" style="color:#B45309;" id="scoreNum">72</span>
+                  <span class="score-label">/ 100</span>
+                </div>
+                <div class="score-tag amber" role="status">Conditional Pass</div>
+              </div>
+              <div class="score-bar-track" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Validation score 72 out of 100">
+                <div class="score-bar-fill" id="scoreBarFill"></div>
+              </div>
+            </div>
+
+            <!-- Check list -->
+            <div class="check-list" role="list" aria-label="Validation check results">
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon pass" aria-label="Passed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l2.5 2.5L10 3.5"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Budget Availability</div>
+                  <div class="check-detail"><strong>₹23,00,00,000</strong> available in CC-2018 — Smelter Unit Opex. Request of ₹78,50,000 is within limits.</div>
+                </div>
+                <span class="badge badge-approved" style="flex-shrink:0;">Pass</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon fail" aria-label="Failed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Policy — Single-Approval Limit</div>
+                  <div class="check-detail">Amount <strong>₹78,50,000 exceeds ₹50,00,000</strong> single-approval threshold. Dual sign-off mandatory (Dept Head + Finance Controller).</div>
+                </div>
+                <span class="badge badge-rejected" style="flex-shrink:0;">Fail</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon warn" aria-label="Warning">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 1.5L1 10.5h10L6 1.5z"/><line x1="6" y1="5" x2="6" y2="7.5" stroke-linecap="round"/><circle cx="6" cy="9.5" r="0.5" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Vendor Risk Profile</div>
+                  <div class="check-detail"><strong>Thermax Engineering Pvt Ltd</strong> — last 2 of 6 POs delivered within SLA. Risk score: <strong>Moderate (4/10)</strong>. Acceptable with noted risk.</div>
+                </div>
+                <span class="badge badge-at-risk" style="flex-shrink:0;">Warning</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon pass" aria-label="Passed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l2.5 2.5L10 3.5"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">GL Account Validity</div>
+                  <div class="check-detail"><strong>GL-5100 (Machinery &amp; Equipment)</strong> is active, mapped to WBS VDL-SM-2025-07, and aligns with request type.</div>
+                </div>
+                <span class="badge badge-approved" style="flex-shrink:0;">Pass</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon pass" aria-label="Passed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l2.5 2.5L10 3.5"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Segregation of Duties (SoD)</div>
+                  <div class="check-detail">Requestor (Rohit Bhatia) is not in the approval chain. SoD rules not violated.</div>
+                </div>
+                <span class="badge badge-approved" style="flex-shrink:0;">Pass</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon pass" aria-label="Passed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l2.5 2.5L10 3.5"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Evidence Completeness</div>
+                  <div class="check-detail">3 supporting documents uploaded: vendor quote, inspection report, comparative analysis. Machinery policy requires minimum 3 — <strong>satisfied</strong>.</div>
+                </div>
+                <span class="badge badge-approved" style="flex-shrink:0;">Pass</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon pass" aria-label="Passed">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l2.5 2.5L10 3.5"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Fiscal Year Alignment</div>
+                  <div class="check-detail">WBS element VDL-SM-2025-07 is active for FY2024–25. Required-by date (15 Apr 2025) falls within fiscal year.</div>
+                </div>
+                <span class="badge badge-approved" style="flex-shrink:0;">Pass</span>
+              </div>
+
+              <div class="check-item" role="listitem">
+                <div class="check-icon warn" aria-label="Warning">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 1.5L1 10.5h10L6 1.5z"/><line x1="6" y1="5" x2="6" y2="7.5" stroke-linecap="round"/><circle cx="6" cy="9.5" r="0.5" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="check-body">
+                  <div class="check-name">Burn Rate Forecast</div>
+                  <div class="check-detail">Approving this request increases CC-2018 Q4 burn rate from <strong>3.8 Cr/week to 4.2 Cr/week</strong>. Within acceptable range but watch for further Q4 requests.</div>
+                </div>
+                <span class="badge badge-at-risk" style="flex-shrink:0;">Watch</span>
+              </div>
+
+            </div><!-- /check-list -->
+
+            <!-- Risk level -->
+            <div class="risk-level-bar" role="status" aria-label="Risk level: Medium">
+              <span class="risk-label">Risk Level:</span>
+              <div class="risk-indicator" aria-hidden="true">
+                <div class="risk-dot active low"></div>
+                <div class="risk-dot active medium"></div>
+                <div class="risk-dot high"></div>
+                <div class="risk-dot critical"></div>
+              </div>
+              <span class="risk-name">Medium</span>
+              <span style="margin-left:auto;font-size:var(--text-xs);color:var(--color-gray-400);">Policy violation + vendor watch</span>
+            </div>
+
+          </div><!-- /score card -->
+
+          <!-- AI Recommendation -->
+          <div class="ai-callout">
+            <div class="ai-callout-header">
+              <div class="ai-callout-icon" aria-hidden="true">✦</div>
+              <div class="ai-callout-title">AI Recommended Action</div>
+            </div>
+            <div class="ai-callout-text">
+              Conditional Approval — Route to Finance Controller for dual sign-off due to policy violation (single-approval limit breach). Vendor risk noted but not blocking.
+            </div>
+            <div class="ai-callout-reasoning">
+              Reasoning: Budget is available and the business case is well-justified with supporting evidence. The policy violation is procedural (amount threshold), not a financial risk indicator. Vendor risk is moderate and should be flagged in the PO. Recommend approval with conditions: (1) dual sign-off, (2) vendor SLA clause in contract.
+            </div>
+          </div>
+
+          <!-- What-If + Actions -->
+          <div class="card" style="padding:0;">
+            <div style="padding:var(--space-4) var(--space-5);">
+              <div style="font-size:var(--text-sm);font-weight:var(--font-semibold);color:var(--color-gray-800);margin-bottom:var(--space-3);">Approval Actions</div>
+              <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;">
+                <button class="btn btn-approve" onclick="window.location.href='approval-queue.html'">
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6.5l3 3L11 3"/></svg>
+                  Approve
+                </button>
+                <button class="btn btn-reject">
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l9 9M11 2l-9 9"/></svg>
+                  Reject
+                </button>
+                <button class="btn btn-escalate">
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6.5 2v8M3 5l3.5-3 3.5 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Escalate to CFO
+                </button>
+                <button class="btn btn-whatif" id="whatifBtn">
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M4.5 5a2 2 0 113.5 1.3c-.3.4-1 .7-1 1.5" stroke-linecap="round"/><circle cx="6.5" cy="10" r="0.6" fill="currentColor" stroke="none"/></svg>
+                  Run What-If Simulation
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /right column -->
+
+      </div><!-- /split-panel -->
+
+    </div><!-- /content-area -->
+  </main>
+</div>
+
+<!-- ═══ What-If Modal ═══ -->
+<div class="modal-backdrop" id="whatifModal" role="dialog" aria-modal="true" aria-label="What-If Simulation">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">What-If Simulation — REQ-20243</div>
+      <button class="modal-close" id="whatifClose" aria-label="Close simulation">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:var(--text-sm);color:var(--color-gray-600);margin-bottom:var(--space-5);">
+        Projected budget impact for <strong>CC-2018 — Smelter Unit Opex</strong> if this request is approved vs. rejected.
+      </p>
+
+      <div class="whatif-grid">
+        <div class="whatif-scenario approve">
+          <div class="whatif-scenario-header">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l3 3L12 4"/></svg>
+            Scenario A — Approve
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Available Balance After</span>
+            <span class="whatif-stat-value amber">₹22,21,50,000</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Budget Utilisation</span>
+            <span class="whatif-stat-value amber">76.6%</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Q4 Burn Rate</span>
+            <span class="whatif-stat-value amber">₹4.2 Cr / week</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Projected Year-End Balance</span>
+            <span class="whatif-stat-value green">₹16.4 Cr surplus</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Risk to FY Target</span>
+            <span class="whatif-stat-value green">Low</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">SAP Posting Date</span>
+            <span class="whatif-stat-value" style="color:var(--color-gray-700);">~24 Mar 2025</span>
+          </div>
+        </div>
+
+        <div class="whatif-scenario reject">
+          <div class="whatif-scenario-header">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l10 10M12 2L2 12"/></svg>
+            Scenario B — Reject
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Available Balance After</span>
+            <span class="whatif-stat-value green">₹23,00,00,000</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Budget Utilisation</span>
+            <span class="whatif-stat-value green">75.8%</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Q4 Burn Rate</span>
+            <span class="whatif-stat-value green">₹3.8 Cr / week</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Projected Year-End Balance</span>
+            <span class="whatif-stat-value amber">₹17.2 Cr surplus</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Operational Risk</span>
+            <span class="whatif-stat-value red">Furnace Line 2 shutdown</span>
+          </div>
+          <div class="whatif-stat">
+            <span class="whatif-stat-label">Production Impact</span>
+            <span class="whatif-stat-value red">~₹12 Cr / month loss</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burn Rate Chart -->
+      <div style="margin-bottom:var(--space-4);">
+        <div style="font-size:var(--text-sm);font-weight:600;color:var(--color-gray-700);margin-bottom:var(--space-3);">Projected Burn Rate — Next 12 Weeks</div>
+        <div style="height:200px;">
+          <canvas id="burnRateChart" aria-label="Projected burn rate chart"></canvas>
+        </div>
+      </div>
+
+      <div style="padding:var(--space-4);background:var(--color-info-bg);border-radius:var(--radius-md);border:1px solid var(--color-info-border);">
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--color-medium-blue);margin-bottom:4px;">ACT Recommendation</div>
+        <div style="font-size:var(--text-sm);color:var(--color-kpmg-blue);">
+          Approve Scenario A. The operational risk of rejection (₹12 Cr/month production loss) significantly outweighs the financial risk of approval (₹78.5L deduction leaving ₹22.2 Cr headroom). Budget utilisation remains within acceptable Q4 limits.
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:var(--space-3);margin-top:var(--space-5);">
+        <button class="btn btn-secondary" id="whatifClose2">Close</button>
+        <button class="btn btn-approve" onclick="window.location.href='approval-queue.html'">Proceed to Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PR Detail Modal ── -->
+<div id="prDetailModalOverlay"
+  style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.45);align-items:center;justify-content:center;"
+  onclick="if(event.target===this)closePrDetailModal()">
+  <div style="background:var(--color-white);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);max-width:640px;width:calc(100% - 48px);height:600px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;">
+
+    <!-- Modal Header -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--color-gray-200);">
+      <div>
+        <div id="prModalTitle" style="font-size:var(--text-lg);font-weight:var(--font-bold);color:var(--color-gray-900);font-family:var(--font-mono);line-height:1.3;"></div>
+        <div id="prModalSubtitle" style="font-size:var(--text-sm);color:var(--color-gray-500);margin-top:2px;"></div>
+      </div>
+      <button onclick="closePrDetailModal()"
+        style="width:32px;height:32px;border-radius:var(--radius-md);border:1px solid var(--color-gray-200);background:var(--color-gray-50);color:var(--color-gray-500);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;margin-top:2px;"
+        title="Close">&times;</button>
+    </div>
+
+    <!-- Info Grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-4);padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--color-gray-100);">
+      <div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);margin-bottom:var(--space-1);">Estimated Value</div>
+        <div id="prModalValue" style="font-family:var(--font-mono);font-size:var(--text-lg);font-weight:700;color:var(--color-gray-900);"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);margin-bottom:var(--space-1);">Requestor</div>
+        <div id="prModalRequestor" style="font-size:var(--text-sm);font-weight:500;color:var(--color-gray-900);"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);margin-bottom:var(--space-1);">DoA Reviewer</div>
+        <div id="prModalDoa" style="font-size:var(--text-sm);font-weight:500;color:var(--color-gray-900);"></div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div style="padding:var(--space-5) var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);overflow-y:auto;flex:1;">
+      <div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-gray-400);margin-bottom:var(--space-2);">Submitted</div>
+        <div id="prModalTime" style="font-size:var(--text-sm);color:var(--color-gray-700);"></div>
+      </div>
+      <div>
+        <label style="display:block;font-size:var(--text-sm);font-weight:var(--font-semibold);color:var(--color-gray-700);margin-bottom:var(--space-2);">Business Explanation</label>
+        <div id="prModalExplanation"
+          style="font-family:Inter,sans-serif;font-size:var(--text-sm);color:var(--color-gray-800);line-height:1.7;border:1px solid var(--color-gray-200);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);background:var(--color-gray-50);white-space:pre-wrap;"></div>
+      </div>
+      <div id="prModalEvidenceSection" style="display:none;">
+        <label style="display:block;font-size:var(--text-sm);font-weight:var(--font-semibold);color:var(--color-gray-700);margin-bottom:var(--space-2);">Attached Evidence</label>
+        <div id="prModalEvidenceList" style="display:flex;flex-direction:column;gap:var(--space-2);"></div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div style="display:flex;align-items:center;justify-content:flex-end;padding:var(--space-4) var(--space-6);border-top:1px solid var(--color-gray-200);flex-shrink:0;">
+      <button onclick="closePrDetailModal()"
+        style="padding:var(--space-2) var(--space-5);border-radius:var(--radius-md);border:1px solid var(--color-gray-300);background:var(--color-white);color:var(--color-gray-700);font-size:var(--text-sm);font-weight:500;cursor:pointer;">Close</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── PR Detail Modal ──
+  const prEvidenceMap = {
+    'PR-2025-4201': ['File 1', 'File 2']
+  };
+
+  function openPrDetailModal(item) {
+    document.getElementById('prModalTitle').textContent = item.pr;
+    document.getElementById('prModalSubtitle').textContent = item.desc + ' · Line ' + item.line;
+    document.getElementById('prModalValue').textContent = item.value;
+    document.getElementById('prModalRequestor').textContent = item.requestor;
+    document.getElementById('prModalDoa').textContent = item.doa;
+    document.getElementById('prModalTime').textContent = item.time;
+    document.getElementById('prModalExplanation').textContent = `The new 14T LHD is required to support the approved mine expansion plan for the zinc underground block. Current fleet utilization is above optimal limits, resulting in cycle time inefficiencies and production risk.\n\nThis addition will:\n• Increase hauling capacity\n• Reduce equipment congestion\n• Improve movement reliability\n\nThe investment is part of the approved CAPEX plan under the Mine Expansion Project and aligns with long-term production and safety objectives.`;
+
+    const evidences = prEvidenceMap[item.pr] || [];
+    const evidenceSection = document.getElementById('prModalEvidenceSection');
+    const evidenceList = document.getElementById('prModalEvidenceList');
+    evidenceList.innerHTML = '';
+    if (evidences.length) {
+      evidences.forEach(name => {
+        const chip = document.createElement('div');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--color-gray-200);border-radius:var(--radius-md);background:var(--color-gray-50);font-size:var(--text-sm);color:var(--color-gray-800);';
+        chip.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--color-kpmg-blue)" stroke-width="1.5"><path d="M9 1H4a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V6L9 1z" stroke-linejoin="round"/><path d="M9 1v5h5" stroke-linejoin="round"/></svg><span>${name}</span>`;
+        evidenceList.appendChild(chip);
+      });
+      evidenceSection.style.display = '';
+    } else {
+      evidenceSection.style.display = 'none';
+    }
+
+    const overlay = document.getElementById('prDetailModalOverlay');
+    overlay.style.display = 'flex';
+  }
+
+  function closePrDetailModal() {
+    document.getElementById('prDetailModalOverlay').style.display = 'none';
+  }
+
+
+  // ── Entity state (must be initialized before any IIFE that calls switchEntityVP) ──
+  let currentVPEntity = 'Zinc';
+
+  // ── Load DoA submitted items from approval queue ──
+  (function loadDoaSubmitted() {
+    const items = JSON.parse(localStorage.getItem('doaSubmitted') || '[]');
+    if (!items.length) return;
+    const section = document.getElementById('doaSubmittedSection');
+    const list    = document.getElementById('doaSubmittedList');
+    section.style.display = '';
+    list.innerHTML = '';
+    items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.06);';
+      card.setAttribute('data-pr-card', item.pr);
+      card.setAttribute('data-entity', item.entity || 'Zinc');
+      card.innerHTML = `
+        <div data-card-index style="width:30px;height:30px;border-radius:50%;background:var(--color-info-bg);border:1.5px solid var(--color-light-blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--color-kpmg-blue);">${idx + 1}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+            <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;color:#111827;white-space:nowrap;">${item.pr}</span>
+            <span style="font-size:0.72rem;color:#6B7280;white-space:nowrap;">Line ${item.line}</span>
+            <span data-pr-status="${item.pr}" style="display:none;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid;white-space:nowrap;"></span>
+          </div>
+          <div style="font-size:0.78rem;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:560px;margin-bottom:3px;">${item.desc}</div>
+          <div style="font-size:11px;color:#6B7280;">
+            Requestor: <strong style="color:#374151;">${item.requestor}</strong> &nbsp;·&nbsp; Value: <strong style="color:#374151;">${item.value}</strong> &nbsp;·&nbsp; DoA: <strong style="color:#374151;">${item.doa}</strong>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:#9CA3AF;white-space:nowrap;flex-shrink:0;">${item.time}</div>
+        <button onclick="openPrDetailModal(${JSON.stringify(item).replace(/"/g, '&quot;')})" title="View PR details" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #D1D5DB;background:white;color:#374151;cursor:pointer;flex-shrink:0;transition:all 150ms;" onmouseover="this.style.borderColor='var(--color-kpmg-blue)';this.style.color='var(--color-kpmg-blue)';" onmouseout="this.style.borderColor='#D1D5DB';this.style.color='#374151';"><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="1.2"/><rect x="7" y="7.5" width="2" height="5" rx="1"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <button onclick="startAgenticReview(${JSON.stringify(item).replace(/"/g, '&quot;')}, this)" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;border:1.5px solid var(--color-kpmg-blue);border-radius:6px;background:white;color:var(--color-kpmg-blue);cursor:pointer;white-space:nowrap;transition:all 150ms;" onmouseover="if(!this.disabled){this.style.background='var(--color-kpmg-blue)';this.style.color='white';}" onmouseout="if(!this.disabled){this.style.background='white';this.style.color='var(--color-kpmg-blue)';}">Run agentic review →</button>
+      `;
+      list.appendChild(card);
+    });
+    // Filter to current entity on initial render, then re-index visible cards
+    document.querySelectorAll('[data-pr-card]').forEach(function(card) {
+      card.style.display = (card.getAttribute('data-entity') || 'Zinc') === currentVPEntity ? '' : 'none';
+    });
+    reindexCards();
+  })();
+
+  // Auto-switch entity from URL param (e.g. coming from approval-queue)
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const e = params.get('entity');
+    if (e && e !== 'Zinc') switchEntityVP(e);
+  })();
+
+  function clearDoaSubmitted() {
+    localStorage.removeItem('doaSubmitted');
+    localStorage.removeItem('doaDecisions');
+    document.getElementById('doaSubmittedSection').style.display = 'none';
+    document.getElementById('doaSubmittedList').innerHTML = '';
+    document.getElementById('agenticWorkspacesList').innerHTML = '';
+    const summary = document.getElementById('doaSummaryTable');
+    if (summary) { summary.style.display = 'none'; summary.innerHTML = ''; }
+  }
+
+  // ════════════════════════════════════════════════════════════
+  //  AGENTIC REVIEW — D3 Multi-Agent Graph Engine
+  // ════════════════════════════════════════════════════════════
+
+  function reindexCards() {
+    let n = 1;
+    document.querySelectorAll('[data-pr-card]').forEach(function(card) {
+      if (card.style.display !== 'none') {
+        const circle = card.querySelector('[data-card-index]');
+        if (circle) circle.textContent = n++;
+      }
+    });
+  }
+
+  function switchEntityVP(entity) {
+    if (entity === currentVPEntity) return;
+    currentVPEntity = entity;
+    document.querySelectorAll('.bu-toggle-btn').forEach(btn => {
+      const t = btn.textContent.trim();
+      btn.classList.toggle('active',
+        (entity === 'Zinc' && t === 'ZINC') ||
+        (entity === 'Aluminium' && t === 'ALUMINIUM')
+      );
+    });
+    // Filter submitted PR cards to only show those for the active entity
+    document.querySelectorAll('[data-pr-card]').forEach(function(card) {
+      card.style.display = (card.getAttribute('data-entity') || 'Zinc') === entity ? '' : 'none';
+    });
+    reindexCards();
+  }
+
+  // ── Hard-coded PR data ──
+  const AGENTIC_PRS = {
+    // Zinc PRs
+    'PR-2025-4201': {
+      pr: 'PR-2025-4201', line: '10',
+      desc: 'O&M Services – RJ Pipeline (Annual)',
+      spendType: 'OPEX – Services', budgeted: 'Budgeted',
+      value: '₹3.80 Cr', requestor: 'Rajan Mehta',
+      plant: 'RJ-PL-01', supplier: 'EPC-O&M Vendor',
+      entity: 'Zinc', branch: 'opex'
+    },
+    'PR-2025-4202': {
+      pr: 'PR-2025-4202', line: '10',
+      desc: 'Mechanical CAPEX – Oil Pipeline Pumping Facilities',
+      spendType: 'CAPEX – Mechanical (Oil)', budgeted: 'Budgeted',
+      value: '₹22.00 Cr', requestor: 'Suresh Iyer',
+      plant: 'OIL-PL-01', supplier: 'OEM-A, OEM-B',
+      cer: 'CER-OIL-2025-011', entity: 'Zinc', branch: 'capex'
+    },
+    // Aluminium PRs
+    'PR-2025-4201-AL': {
+      pr: 'PR-2025-4201-AL', line: '10',
+      desc: 'Drilling Fluid – Aluminium Project',
+      spendType: 'CAPEX – Drilling / Process Consumables', budgeted: 'Budgeted',
+      value: '₹6.50 Cr', requestor: 'Amit Sharma',
+      plant: 'AL-DR-01', supplier: 'Approved Drilling Chemical Vendors',
+      cer: 'CER-AL-2025-045', entity: 'Aluminium', branch: 'capex'
+    },
+    'PR-2025-4202-AL': {
+      pr: 'PR-2025-4202-AL', line: '10',
+      desc: 'Fuels – RJ Aluminium Operations',
+      spendType: 'OPEX – Fuels', budgeted: 'Budgeted',
+      value: '₹4.20 Cr', requestor: 'Vikram Patel',
+      plant: 'AL-RJ-01', supplier: 'Approved Fuel Vendors',
+      entity: 'Aluminium', branch: 'opex'
+    }
+  };
+
+  // ── Node definitions ──
+  // cx, cy = center of node; w overrides NODE_W for cluster sub-nodes
+  const NODE_W = 222, NODE_H = 78;
+  const NODES = [
+    { id: 'intake',       label: 'PR Intake Agent',             purpose: 'Parses & validates PR metadata',          icon: '📥', cx: 290, cy: 68  },
+    { id: 'categorizer',  label: 'Triage Agent',           purpose: 'Routes PR to OPEX or CAPEX pipeline',     icon: '🗂', cx: 290, cy: 206 },
+    { id: 'opex',         label: 'OPEX Branch Agent',           purpose: 'Validates recurring OPEX compliance',      icon: '🔧', cx: 141, cy: 354 },
+    { id: 'capex',        label: 'CAPEX Branch Agent',          purpose: 'Validates CAPEX CER, WBS & sanctions',     icon: '🏗', cx: 439, cy: 354 },
+    { id: 'consolidation',label: 'Consolidation Agent',         purpose: 'Merges branch data into unified record',   icon: '🔀', cx: 290, cy: 502 },
+    { id: 'vendor',       label: 'Vendor Governance Agent',     purpose: 'Checks panel status & L1 compliance',     icon: '🏢', cx: 290, cy: 640 },
+    { id: 'prebid',       label: 'Pre-Bid & Stakeholder Agent', purpose: 'Reviews docs & stakeholder approvals',    icon: '📋', cx: 290, cy: 778 },
+    { id: 'evidence',     label: 'Evidence Validation',         purpose: 'Interprets attached documents',            icon: '📄', cx: 112, cy: 928, w: 158 },
+    { id: 'policy',       label: 'Policy & NFA Agent',          purpose: 'Checks NFA & policy clauses',             icon: '📜', cx: 290, cy: 928, w: 158 },
+    { id: 'budget',       label: 'Budget Validation',           purpose: 'Verifies allocation & headroom',           icon: '💰', cx: 468, cy: 928, w: 158 },
+    { id: 'commodity',    label: 'Commodity & Index Agent',     purpose: 'Benchmarks price vs market indices',      icon: '📊', cx: 290, cy: 1090 },
+    { id: 'deviation',    label: 'Deviation Detection Agent',   purpose: 'Flags & classifies all deviations',       icon: '🔍', cx: 290, cy: 1228 },
+    { id: 'verdict',      label: 'Verdict Generation Agent',    purpose: 'Issues final DOA-ready verdict',           icon: '⚖', cx: 290, cy: 1366 },
+  ];
+
+  // ── Edges (from → to) ──
+  const EDGES = [
+    { from: 'intake',       to: 'categorizer'  },
+    { from: 'categorizer',  to: 'opex'         },
+    { from: 'categorizer',  to: 'capex'        },
+    { from: 'opex',         to: 'consolidation'},
+    { from: 'capex',        to: 'consolidation'},
+    { from: 'consolidation',to: 'vendor'       },
+    { from: 'vendor',       to: 'prebid'       },
+    { from: 'prebid',       to: 'evidence'     },
+    { from: 'prebid',       to: 'policy'       },
+    { from: 'prebid',       to: 'budget'       },
+    { from: 'evidence',     to: 'commodity'    },
+    { from: 'policy',       to: 'commodity'    },
+    { from: 'budget',       to: 'commodity'    },
+    { from: 'commodity',    to: 'deviation'    },
+    { from: 'deviation',    to: 'verdict'      },
+  ];
+
+  // ── Validation cluster bounding box ──
+  const CLUSTER = { x: 22, y: 856, width: 540, height: 146, label: 'VALIDATION CLUSTER' };
+
+  // ── Agent execution sequence (per PR branch) ──
+  function getAgentSequence(branch) {
+    const common = ['intake','categorizer'];
+    const branchStep = branch === 'opex' ? 'opex' : 'capex';
+    const rest = ['consolidation','vendor','prebid','evidence','policy','budget','commodity','deviation','verdict'];
+    return [...common, branchStep, ...rest];
+  }
+
+  // ── Agent metadata content ──
+  function getAgentMeta(agentId, branch) {
+    if (currentVPEntity === 'Aluminium') return getAgentMetaAl(agentId, branch);
+    const isOpex = branch === 'opex';
+    const meta = {
+      intake: {
+        icon: '📥', name: 'PR Intake Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'PR Number', value: 'PR-2025-4201 · Line 10' },
+          { label: 'Requestor', value: 'Rajan Mehta' },
+          { label: 'Plant Code', value: 'RJ-PL-01' },
+          { label: 'Spend Type Detected', value: 'OPEX – Services' },
+          { label: 'Status', value: 'Extracted & Validated' },
+        ] : [
+          { label: 'PR Number', value: 'PR-2025-4202 · Line 10' },
+          { label: 'Requestor', value: 'Suresh Iyer' },
+          { label: 'Plant Code', value: 'OIL-PL-01' },
+          { label: 'CER Number', value: 'CER-OIL-2025-011' },
+          { label: 'Spend Type Detected', value: 'CAPEX – Mechanical' },
+          { label: 'Status', value: 'Extracted & Validated' },
+        ],
+        checks: [], insight: null
+      },
+      categorizer: {
+        icon: '🗂', name: 'Triage Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Classification', value: 'OPEX – Services (Annual O&M)' },
+          { label: 'Path Selected', value: 'OPEX Validation Pipeline' },
+        ] : [
+          { label: 'Classification', value: 'CAPEX – Mechanical (Oil)' },
+          { label: 'Path Selected', value: 'CAPEX Validation Pipeline' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'Recurring operational expenditure for pipeline continuity. Routed to OPEX workflow.'
+          : 'Capital expenditure for oil pipeline infrastructure. Routed to CAPEX compliance workflow with CER verification.'
+      },
+      opex: {
+        icon: '🔧', name: 'OPEX Branch Agent', status: 'complete',
+        rows: [
+          { label: 'Scope', value: 'Annual O&M – RJ Pipeline' },
+          { label: 'SLA Target', value: 'Pipeline availability ≥ 98%' },
+          { label: 'NFA Required', value: 'Not required (Budgeted OPEX < ₹5 Cr)' },
+        ],
+        checks: [
+          { type: 'pass', text: 'Recurring nature confirmed. Annual cycle validated.' },
+          { type: 'pass', text: 'No NFA required for budgeted OPEX below ₹5 Cr limit.' },
+        ],
+        insight: 'Annual O&M scope is operationally critical for pipeline availability. All recurring OPEX checks passed.'
+      },
+      capex: {
+        icon: '🏗', name: 'CAPEX Branch Agent', status: 'complete',
+        rows: [
+          { label: 'CER', value: 'CER-OIL-2025-011 — verified & active' },
+          { label: 'WBS', value: 'Oil Pipeline Project — confirmed' },
+          { label: 'Specification', value: 'API-compliant — confirmed' },
+          { label: 'Sanctioned Limit', value: '₹25 Cr | Requested: ₹22 Cr — within limit' },
+        ],
+        checks: [
+          { type: 'pass', text: 'CER-OIL-2025-011 active and within sanctioned CAPEX limit.' },
+          { type: 'pass', text: 'API-compliant specification confirmed. WBS mapping validated.' },
+        ],
+        insight: 'CAPEX is linked to approved project milestone. CER and WBS are in order. Spend within sanctioned envelope.'
+      },
+      consolidation: {
+        icon: '🔀', name: 'Consolidation Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Budget Head', value: 'Cost Center – Pipeline O&M' },
+          { label: 'Spend Quantum', value: '₹3.80 Cr' },
+          { label: 'Data Source', value: 'OPEX pipeline consolidated' },
+        ] : [
+          { label: 'WBS', value: 'Oil Pipeline Project' },
+          { label: 'CER', value: 'CER-OIL-2025-011' },
+          { label: 'Spend Quantum', value: '₹22 Cr' },
+          { label: 'Data Source', value: 'CAPEX pipeline consolidated' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'OPEX data consolidated. Budget head confirmed. Spend quantum locked for downstream validation.'
+          : 'CAPEX data consolidated. WBS and CER cross-referenced. Spend quantum locked for downstream validation.'
+      },
+      vendor: {
+        icon: '🏢', name: 'Vendor Governance Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Supplier', value: 'EPC-O&M Vendor' },
+          { label: 'Panel Status', value: 'Approved L1 Vendor' },
+          { label: 'Empanelment', value: 'Active for pipeline O&M assets' },
+        ] : [
+          { label: 'Preferred Suppliers', value: 'OEM-A, OEM-B' },
+          { label: 'Panel Status', value: 'Both on approved CAPEX panel' },
+          { label: 'Evaluation', value: 'Competitive bids obtained — OEM-A selected L1' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'Vendor on approved O&M panel with active empanelment. No governance deviation.'
+            : 'L1 vendor evaluation completed. OEM-A technically superior with better delivery commitment.' },
+        ],
+        insight: isOpex
+          ? 'Vendor governance compliant. Panel status confirmed. No deviation in vendor selection process.'
+          : 'Competitive procurement followed. OEM-A selected on merit. Vendor governance fully compliant.'
+      },
+      prebid: {
+        icon: '📋', name: 'Pre-Bid & Stakeholder Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'SLA Document', value: 'Reviewed and attached' },
+          { label: 'Stakeholder Sign-offs', value: 'Plant Head + Finance confirmed' },
+        ] : [
+          { label: 'API Compliance Doc', value: 'Reviewed and verified' },
+          { label: 'Technical Evaluation Note', value: 'Approved by Engineering Head' },
+          { label: 'Project Milestone Sign-off', value: 'Confirmed' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'SLA document covers operations, preventive maintenance, and emergency response.'
+            : 'All pre-bid documentation complete. Technical and compliance approvals in order.' },
+        ],
+        insight: null
+      },
+      evidence: {
+        icon: '📄', name: 'Evidence Validation Agent', status: 'complete',
+        rows: [],
+        checks: isOpex ? [
+          { type: 'pass', text: 'File 1: O&M service agreement — scope covers operations, preventive maintenance, emergency response. ✓ PASS' },
+          { type: 'pass', text: 'File 2: Historical contract benchmarked — pricing consistent with prior year + 3.2% escalation. ✓ PASS' },
+        ] : [
+          { type: 'pass', text: 'OEM quotation (OEM-A & OEM-B) — comparative evaluation complete. ✓ PASS' },
+          { type: 'pass', text: 'API compliance certificate — valid, scope matches specification. ✓ PASS' },
+          { type: 'pass', text: 'CER-OIL-2025-011 — active, within sanctioned amount. ✓ PASS' },
+        ],
+        insight: null
+      },
+      policy: {
+        icon: '📜', name: 'Policy & NFA Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'NFA Applicability', value: 'Not required (Budgeted OPEX, value < ₹5 Cr limit)' },
+          { label: 'Policy Check', value: 'Compliant with MM Policy Clause 4.2' },
+        ] : [
+          { label: 'NFA Requirement', value: 'Required for CAPEX > ₹10 Cr — NFA obtained & approved' },
+          { label: 'Policy Check', value: 'Compliant with CAPEX Policy Clause 7.1' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'No NFA required. Policy compliance confirmed under clause 4.2 for recurring services.'
+            : 'NFA obtained and approved. Policy compliance confirmed under CAPEX clause 7.1.' },
+        ],
+        insight: null
+      },
+      budget: {
+        icon: '💰', name: 'Budget Validation Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Budget Head', value: 'Cost Center – Pipeline O&M (active)' },
+          { label: 'Allocated', value: '₹4.20 Cr' },
+          { label: 'Requested', value: '₹3.80 Cr' },
+          { label: 'Headroom', value: '₹0.40 Cr' },
+        ] : [
+          { label: 'WBS Allocation', value: '₹25 Cr' },
+          { label: 'Requested', value: '₹22 Cr' },
+          { label: 'Headroom', value: '₹3 Cr' },
+          { label: 'Q4 Utilisation', value: '88% — within acceptable limits' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'Budget head active. Requested amount well within allocated headroom. ✓ PASS'
+            : 'WBS allocation confirmed. Requested spend within sanctioned envelope. ✓ PASS' },
+        ],
+        insight: null
+      },
+      commodity: {
+        icon: '📊', name: 'Commodity & Index Analysis Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'CPI (Services)', value: '+3.2% YoY — quoted escalation = 3.2%' },
+          { label: 'WPI (Industrial Services)', value: '+2.9% YoY' },
+          { label: 'Classification', value: 'Within Tolerance' },
+        ] : [
+          { label: 'LME Zinc', value: '+4.8% QoQ (galvanised components)' },
+          { label: 'Steel Price Index', value: '+3.1% YoY' },
+          { label: 'OEM-A Premium vs Index', value: '+1.7% above steel index' },
+          { label: 'Classification', value: 'Acceptable Deviation' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'Price escalation fully aligned with CPI movement. No excess margin detected. Within tolerance.'
+          : 'Marginal premium over index movement justified by OEM-A\'s superior delivery timeline (6 weeks vs 10 weeks for OEM-B). Project schedule risk mitigated.'
+      },
+      deviation: {
+        icon: '🔍', name: 'Deviation Detection Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Deviation 1', value: 'Minor cost escalation (3.2%) vs prior contract' },
+          { label: 'Classification', value: 'ACCEPTABLE — aligned with CPI; justified by scope continuity' },
+          { label: 'Vendor Deviation', value: 'None' },
+          { label: 'SLA Deviation', value: 'None' },
+          { label: 'Overall', value: '1 acceptable deviation' },
+        ] : [
+          { label: 'Vendor Deviation', value: 'None — L1 selection process followed' },
+          { label: 'Price Variance', value: '+1.7% above commodity index — ACCEPTABLE' },
+          { label: 'SLA / Scope Deviation', value: 'None' },
+          { label: 'Overall', value: 'No critical deviations' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'One acceptable deviation identified. Non-blocking. Fully justified by CPI movement and scope continuity.'
+          : 'No critical deviations. Price premium is justified and traceable. All governance checks passed.'
+      },
+      verdict: {
+        icon: '⚖', name: 'Verdict Generation Agent',
+        status: isOpex ? 'warning' : 'complete',
+        rows: isOpex ? [
+          { label: 'Verdict', value: 'PASS-WITH-DEVIATION' },
+          { label: 'Deviations', value: '1 (non-blocking)' },
+        ] : [
+          { label: 'Verdict', value: 'PASS' },
+          { label: 'Deviations', value: 'None critical' },
+        ],
+        checks: [],
+        insight: null,
+        verdict: isOpex ? 'warn' : 'pass',
+        narrative: isOpex
+          ? 'PR-2025-4201 is recommended for approval. The 3.2% cost escalation aligns with CPI movement and is non-blocking. All policy, budget, and vendor checks passed. Deviations are acceptable and traceable.'
+          : 'PR-2025-4202 is recommended for unconditional approval. All policy, budget, vendor, and compliance checks passed. The marginal price premium over LME is justified and non-blocking. CER and NFA are in order.'
+      },
+    };
+    return meta[agentId] || null;
+  }
+
+  // ── Agent metadata — Aluminium entity ──
+  // Philosophy: Agents interpret, contextualize, and reason. They do not merely
+  // validate document presence. Each check states what was reviewed, why it is
+  // acceptable, and issues a clear Pass / Deviation / Fail.
+  function getAgentMetaAl(agentId, branch) {
+    const isOpex = branch === 'opex';
+    const meta = {
+
+      // ── 1. PR INTAKE AGENT ──────────────────────────────────────────────────
+      intake: {
+        icon: '📥', name: 'PR Intake Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'PR Number',              value: 'PR-2025-4202-AL · Line 10' },
+          { label: 'Requestor',              value: 'Vikram Patel · Logistics' },
+          { label: 'Plant Code',             value: 'AL-RJ-01 (RJ Aluminium Operations)' },
+          { label: 'Material Description',   value: 'Fuels – RJ Aluminium Operations' },
+          { label: 'Specification / SOW',    value: 'HSD / furnace fuel supply for plant and logistics' },
+          { label: 'Account Assignment',     value: 'Cost Center – Aluminium O&M' },
+          { label: 'Spend Type Detected',    value: 'OPEX – Fuels' },
+          { label: 'Budget Status',          value: 'Budgeted' },
+          { label: 'Estimated Value',        value: '₹4.20 Cr' },
+          { label: 'Safety KPIs',            value: 'Safety compliance, uninterrupted supply KPI' },
+          { label: 'Intake Status',          value: '✓ All fields extracted & validated — no parsing errors' },
+        ] : [
+          { label: 'PR Number',              value: 'PR-2025-4201-AL · Line 10' },
+          { label: 'Requestor',              value: 'Amit Sharma · Drilling Ops' },
+          { label: 'Plant Code',             value: 'AL-DR-01 (Aluminium Drilling Site)' },
+          { label: 'Material Description',   value: 'Drilling Fluid – Aluminium Project' },
+          { label: 'Specification / SOW',    value: 'High-temperature drilling fluid compatible with aluminium ore geology' },
+          { label: 'Account Assignment',     value: 'WBS – Aluminium CAPEX Project' },
+          { label: 'CER Number',             value: 'CER-AL-2025-045' },
+          { label: 'Spend Type Detected',    value: 'CAPEX – Drilling / Process Consumables' },
+          { label: 'Budget Status',          value: 'Budgeted' },
+          { label: 'Estimated Value',        value: '₹6.50 Cr' },
+          { label: 'Safety KPIs',            value: 'HSE compliance, zero-spill KPI' },
+          { label: 'Intake Status',          value: '✓ All fields extracted & validated — no parsing errors' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'PR completeness check passed. All mandatory fields — requestor identity, plant code, cost center, spend classification, and safety KPIs — are present and machine-parseable. No ambiguity detected. Routing to Triage.'
+          : 'PR completeness check passed. CAPEX-specific fields (CER number, WBS code, account assignment) are all present and internally consistent. Spend category and specification are unambiguous. Routing to Triage.'
+      },
+
+      // ── 2. CATEGORIZER AGENT ────────────────────────────────────────────────
+      categorizer: {
+        icon: '🗂', name: 'Triage Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Detected Classification', value: 'OPEX – Fuels (Operational Consumable)' },
+          { label: 'Recurring Nature',         value: 'Yes — annual logistics & furnace fuel cycle' },
+          { label: 'CER Required',             value: 'No — recurring operational expense' },
+          { label: 'Pipeline Selected',        value: 'OPEX Validation Pipeline' },
+          { label: 'Confidence',               value: '98.4%' },
+        ] : [
+          { label: 'Detected Classification', value: 'CAPEX – Drilling / Process Consumables' },
+          { label: 'Project Linkage',          value: 'Aluminium Bauxite Drilling Programme — Q4 FY25' },
+          { label: 'CER Required',             value: 'Yes — CAPEX > ₹1 Cr' },
+          { label: 'CER Detected',             value: 'CER-AL-2025-045' },
+          { label: 'Pipeline Selected',        value: 'CAPEX Validation Pipeline' },
+          { label: 'Confidence',               value: '99.1%' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'Spend correctly classified as recurring OPEX. Fuel for plant logistics and furnace operations is an essential operational consumable with an established annual procurement cycle. No capital-project linkage detected — OPEX pipeline is the correct route. No NFA trigger expected.'
+          : 'Spend correctly classified as project-linked CAPEX. The drilling fluid is a process consumable directly tied to an active aluminium bauxite drilling programme. CER-AL-2025-045 provides the required capital sanction authority. CAPEX pipeline with CER verification is the correct route.'
+      },
+
+      // ── 3a. OPEX BRANCH AGENT ───────────────────────────────────────────────
+      opex: {
+        icon: '🔧', name: 'OPEX Branch Agent', status: 'complete',
+        rows: [
+          { label: 'Scope',              value: 'HSD & furnace fuel — RJ Aluminium Plant (AL-RJ-01)' },
+          { label: 'Procurement Cycle',  value: 'Annual — repeat requisition, prior year reference available' },
+          { label: 'Operational KPI',    value: 'Uninterrupted fuel supply · zero stock-out events' },
+          { label: 'Prior Year Value',   value: '₹3.95 Cr (FY24) — escalation = +6.3% YoY' },
+          { label: 'Escalation Driver',  value: 'HSD retail price index +6.1% YoY (IOC reference rate)' },
+          { label: 'NFA Applicability',  value: 'Not required — budgeted OPEX, value < ₹5 Cr threshold' },
+          { label: 'OPEX Validity',      value: '✓ Confirmed recurring operational expenditure' },
+        ],
+        checks: [
+          { type: 'pass', text: 'Recurring nature confirmed: Fuel procurement for RJ Aluminium Operations has a prior-year reference (FY24 ₹3.95 Cr). Annual cycle is operationally validated. ✓ PASS' },
+          { type: 'pass', text: 'Operational criticality assessed: HSD and furnace fuel are non-deferrable inputs for aluminium smelting and logistics at AL-RJ-01. A stock-out would halt production. ✓ PASS' },
+          { type: 'pass', text: 'NFA trigger check: Budgeted OPEX below ₹5 Cr threshold — NFA is not mandated under MM Policy Clause 4.2. ✓ PASS' },
+        ],
+        insight: 'Fuel supply is operationally critical and non-deferrable for aluminium plant continuity. Procurement follows the annual OPEX cycle with a well-established baseline. The +6.3% YoY increase is within the acceptable corridor set by IOC HSD retail price movement. All OPEX branch checks cleared.'
+      },
+
+      // ── 3b. CAPEX BRANCH AGENT ──────────────────────────────────────────────
+      capex: {
+        icon: '🏗', name: 'CAPEX Branch Agent', status: 'complete',
+        rows: [
+          { label: 'CER',                value: 'CER-AL-2025-045 — Active · Verified' },
+          { label: 'CER Sanction Date',  value: '14 Jan 2025 — Board approved' },
+          { label: 'WBS Code',           value: 'WBS-AL-CAPEX-2025 — Aluminium CAPEX Project' },
+          { label: 'Sanctioned Envelope', value: '₹8.00 Cr (total drilling consumables lot)' },
+          { label: 'Requested Value',    value: '₹6.50 Cr' },
+          { label: 'Remaining Headroom', value: '₹1.50 Cr (18.75% buffer maintained)' },
+          { label: 'Specification',      value: 'High-temp drilling fluid — aluminium ore geology compatible' },
+          { label: 'Technical Basis',    value: 'Bauxite formation requires fluid viscosity stable at 180°C+' },
+          { label: 'CAPEX Validity',     value: '✓ CER active, WBS confirmed, spend within limit' },
+        ],
+        checks: [
+          { type: 'pass', text: 'CER-AL-2025-045 validity confirmed: Board-sanctioned on 14 Jan 2025 with ₹8 Cr drilling consumables envelope. Requested ₹6.5 Cr falls within sanctioned limit with ₹1.5 Cr headroom. ✓ PASS' },
+          { type: 'pass', text: 'WBS linkage verified: WBS-AL-CAPEX-2025 is active and correctly mapped to the Aluminium Drilling Programme Q4 FY25. Spend is trackable to the project milestone. ✓ PASS' },
+          { type: 'pass', text: 'Technical specification assessed: High-temperature stability requirement (180°C+) is a genuine geological constraint of bauxite formation — not a gold-plating deviation. Specification is operationally justified. ✓ PASS' },
+        ],
+        insight: 'CAPEX is firmly anchored to the Board-approved drilling programme. The premium specification for high-temperature performance is a direct consequence of the aluminium ore geology — not elective enhancement. Sanctioned under WBS – Aluminium CAPEX Project with 18.75% headroom preserved. All CAPEX branch checks cleared.'
+      },
+
+      // ── 4. CONSOLIDATION AGENT ──────────────────────────────────────────────
+      consolidation: {
+        icon: '🔀', name: 'Consolidation Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Budget Head',        value: 'Cost Center – Aluminium O&M (active)' },
+          { label: 'Requestor Dept.',    value: 'Logistics — AL-RJ-01' },
+          { label: 'Spend Quantum',      value: '₹4.20 Cr' },
+          { label: 'Downstream Records', value: 'OPEX compliance · Vendor · Policy · Budget feeds ready' },
+          { label: 'Consolidation',      value: '✓ Complete — no data gaps' },
+        ] : [
+          { label: 'WBS',                value: 'WBS-AL-CAPEX-2025 — Aluminium CAPEX Project' },
+          { label: 'CER',                value: 'CER-AL-2025-045' },
+          { label: 'Requesting Dept.',   value: 'Drilling Ops — AL-DR-01' },
+          { label: 'Spend Quantum',      value: '₹6.50 Cr' },
+          { label: 'Downstream Records', value: 'CAPEX compliance · CER · WBS · Policy · Budget feeds ready' },
+          { label: 'Consolidation',      value: '✓ Complete — no data gaps' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'Branch data from the OPEX pipeline has been merged into a unified record. Cost Center, requestor context, spend quantum, and all compliance signals are consistently populated. No data gaps or field-level conflicts detected. Downstream agents — Vendor Governance, Pre-Bid, Validation Cluster — are fully provisioned.'
+          : 'Branch data from the CAPEX pipeline has been merged into a unified record. CER, WBS, project milestone linkage, spend quantum, and all compliance signals are consistently populated. No data gaps or field-level conflicts detected. Downstream agents — Vendor Governance, Pre-Bid, Validation Cluster — are fully provisioned.'
+      },
+
+      // ── 5. VENDOR GOVERNANCE AGENT ──────────────────────────────────────────
+      vendor: {
+        icon: '🏢', name: 'Vendor Governance Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Preferred Supplier',     value: 'Approved Fuel Vendors (PSU rate-contracted)' },
+          { label: 'Panel Status',           value: 'L1 Empanelled — Vedanta Approved Vendor List' },
+          { label: 'Contract Type',          value: 'Rate contract — IOCL / BPCL reference rates' },
+          { label: 'Empanelment Validity',   value: 'Active through 31 Mar 2026' },
+          { label: 'Last Audit',             value: 'Oct 2024 — Compliant, no observations' },
+          { label: 'Governance Check',       value: '✓ No deviation in vendor selection' },
+        ] : [
+          { label: 'Preferred Suppliers',    value: 'Approved Drilling Chemical Vendors (2 empanelled)' },
+          { label: 'Panel Status',           value: 'Both vendors on Vedanta CAPEX Chemical Panel' },
+          { label: 'L1 Determination',       value: 'Competitive quote process — Vendor A selected L1' },
+          { label: 'Technical Evaluation',   value: 'Vendor A: 180°C stability certified · ISO 14001' },
+          { label: 'HSE Compliance',         value: 'Zero-spill protocol verified — Vendor A & B' },
+          { label: 'Empanelment Validity',   value: 'Active through 30 Sep 2025' },
+          { label: 'Governance Check',       value: '✓ L1 selection process followed; no panel deviation' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'Vendor panel validation: Fuel supplier is PSU rate-contracted under IOCL/BPCL reference rates — a standard procurement route with pricing transparency. Empanelment active through Mar 2026. No governance deviation. ✓ PASS'
+            : 'Vendor panel validation: Both drilling chemical vendors are on the Vedanta CAPEX Chemical Panel. Vendor A selected via competitive quoting; technical evaluation confirms 180°C thermal stability and ISO 14001 certification — both criteria mandated by specification. ✓ PASS' },
+          { type: 'pass', text: isOpex
+            ? 'Pricing basis assessed: PSU rate-contract pricing eliminates discretionary margin. Fuel cost is indexed to IOCL/BPCL published rates, ensuring full price transparency and governance compliance. ✓ PASS'
+            : 'HSE compliance check: Zero-spill protocol certification verified for selected vendor. Meets the HSE KPI mandated for drilling consumables on aluminium sites. ✓ PASS' },
+        ],
+        insight: isOpex
+          ? 'Fuel procurement follows the established PSU rate-contract route — the most governance-compliant path for OPEX fuel sourcing. Vendor empanelment is current, pricing is externally benchmarked, and there is no scope for discretionary margin. Vendor governance is fully compliant.'
+          : 'L1 vendor selection followed competitive procurement protocol. Vendor A\'s technical superiority on high-temperature stability is traceable to the specification requirement, not preferential selection. Both vendors on panel — no governance deviation. Vendor governance is fully compliant.'
+      },
+
+      // ── 6. PRE-BID & STAKEHOLDER AGENT ─────────────────────────────────────
+      prebid: {
+        icon: '📋', name: 'Pre-Bid & Stakeholder Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Supply Agreement',         value: 'Rate contract reference — IOCL/BPCL · Reviewed' },
+          { label: 'Delivery Schedule',        value: 'Weekly tanker schedule confirmed — AL-RJ-01 depot' },
+          { label: 'Storage Compliance',       value: 'On-site fuel storage inspected — compliant' },
+          { label: 'Plant Head Sign-off',      value: 'Confirmed — Rajesh Nair, Plant Head AL-RJ-01' },
+          { label: 'Finance Controller',       value: 'Confirmed — Priya Mehta, Finance Controller' },
+          { label: 'Stakeholder Status',       value: '✓ All approvals in place' },
+        ] : [
+          { label: 'Technical Spec Doc',       value: 'High-temp drilling fluid datasheet — reviewed' },
+          { label: 'Geological Report Ref.',   value: 'Bauxite formation survey AL-DR-01 — confirmed temp range' },
+          { label: 'HSE Compliance Note',      value: 'Zero-spill protocol approval — Safety Officer A. Kumar' },
+          { label: 'Project Milestone',        value: 'Phase 2 Drilling — Q4 FY25 schedule confirmed' },
+          { label: 'Drilling Ops Head',        value: 'Confirmed — Amit Sharma (requestor is authorised)' },
+          { label: 'Engineering Head',         value: 'Sign-off on spec basis — confirmed' },
+          { label: 'Finance Controller',       value: 'Confirmed — Suresh Nair, Finance Controller Aluminium' },
+          { label: 'Stakeholder Status',       value: '✓ All approvals in place' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'Supply agreement review: Rate contract with IOCL/BPCL reference pricing covers delivery schedule, on-site storage standards, and emergency resupply SLA. Agreement scope is operationally complete. ✓ PASS'
+            : 'Technical specification review: Datasheet confirms fluid viscosity stability at 180°C+ — directly corroborated by the bauxite formation geological survey for AL-DR-01. Specification basis is operationally justified, not elective. ✓ PASS' },
+          { type: 'pass', text: isOpex
+            ? 'Stakeholder completeness: Plant Head and Finance Controller sign-offs obtained. Approval authority is appropriate for a ₹4.20 Cr budgeted OPEX item. ✓ PASS'
+            : 'HSE and stakeholder completeness: Zero-spill protocol approved by Safety Officer. Engineering Head has signed off on technical specification basis. Finance Controller and Drilling Ops Head approvals confirmed. All required stakeholders have reviewed the pre-bid package. ✓ PASS' },
+        ],
+        insight: null
+      },
+
+      // ── 7a. EVIDENCE VALIDATION AGENT ──────────────────────────────────────
+      evidence: {
+        icon: '📄', name: 'Evidence Validation Agent', status: 'complete',
+        rows: [],
+        checks: isOpex ? [
+          { type: 'pass', text: 'File 1 — Rate Contract Reference (IOCL/BPCL): Reviewed pricing schedule, delivery terms, and force-majeure clauses. Quoted rate of ₹4.20 Cr is consistent with contracted IOCL HSD rate + storage & logistics surcharge. Scope fully covers plant logistics and furnace fuel cycle. ✓ PASS' },
+          { type: 'pass', text: 'File 2 — Historical Consumption Report (FY24 Actuals): AL-RJ-01 consumed ₹3.95 Cr of fuel in FY24 against a budget of ₹4.00 Cr. FY25 request of ₹4.20 Cr represents a +6.3% increase — acceptable given HSD index movement of +6.1% YoY. No excess volume or scope detected. ✓ PASS' },
+          { type: 'pass', text: 'File 3 — Safety Compliance Certificate: Fuel handling and storage at AL-RJ-01 passed the Oct 2024 HSE audit. Uninterrupted supply KPI (zero stock-out events in last 12 months) confirmed in the operational log. ✓ PASS' },
+        ] : [
+          { type: 'pass', text: 'File 1 — Drilling Fluid Technical Datasheet (Vendor A): Specification confirms viscosity stability at 180°C+ and chemical compatibility with gibbsite/boehmite bauxite mineralogy. High-temperature performance is not a gold-plating enhancement — it is a geological necessity at AL-DR-01. Premium over standard drilling fluid is technically justified. ✓ PASS' },
+          { type: 'pass', text: 'File 2 — Bauxite Formation Geological Survey (AL-DR-01): Survey confirms formation temperature range of 160–185°C at target drilling depth. Standard drilling fluids rated to 130°C are operationally unsuitable. The high-temp specification is the correct and only viable option for this site geology. ✓ PASS' },
+          { type: 'pass', text: 'File 3 — HSE Zero-Spill Compliance Certificate: Vendor A holds a valid zero-spill protocol certification (renewed Feb 2025). The certificate covers chemical containment, secondary spill barriers, and emergency response — all mandated under Vedanta\'s aluminium site HSE policy. ✓ PASS' },
+          { type: 'pass', text: 'File 4 — CER-AL-2025-045 Sanction Letter: Board sanction dated 14 Jan 2025. Envelope of ₹8.00 Cr for Aluminium Drilling Consumables confirmed active. Requested ₹6.50 Cr is within the sanctioned envelope with ₹1.50 Cr headroom. ✓ PASS' },
+        ],
+        insight: isOpex
+          ? 'Three evidence files reviewed. All are operationally relevant and internally consistent. Fuel pricing is externally benchmarked against the IOCL rate contract — no discretionary margin is possible. Consumption history validates the volume request. HSE compliance is current. Evidence portfolio is complete and audit-ready.'
+          : 'Four evidence files reviewed. Each addresses a distinct dimension of the CAPEX request — technical specification, geological necessity, HSE compliance, and capital sanction. Together they form a coherent, audit-ready evidence chain that fully justifies the ₹6.50 Cr spend without any unresolved gaps.'
+      },
+
+      // ── 7b. POLICY & NFA AGENT ──────────────────────────────────────────────
+      policy: {
+        icon: '📜', name: 'Policy & NFA Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Policy Reference',      value: 'MM Policy Clause 4.2 — Recurring OPEX Consumables' },
+          { label: 'NFA Applicability',     value: 'Not required — Budgeted OPEX < ₹5 Cr threshold' },
+          { label: 'Spend Category Check',  value: 'OPEX – Fuels · Operational · Annual cycle ✓' },
+          { label: 'HSE Policy Ref.',       value: 'Aluminium Site Fuel Safety Standard — Compliant' },
+          { label: 'Policy Outcome',        value: '✓ Fully compliant — no NFA or deviation flag' },
+        ] : [
+          { label: 'Policy Reference',      value: 'CAPEX Policy Clause 7.1 — Capital Expenditure Governance' },
+          { label: 'NFA Applicability',     value: 'Not required — CAPEX < ₹10 Cr NFA threshold' },
+          { label: 'CER Requirement',       value: 'Required (CAPEX > ₹1 Cr) — CER-AL-2025-045 obtained ✓' },
+          { label: 'HSE Policy Ref.',       value: 'Zero-Spill Policy — Drilling Chemical Standard · Compliant' },
+          { label: 'Competitive Bidding',   value: 'Required (CAPEX > ₹1 Cr) — followed ✓' },
+          { label: 'Policy Outcome',        value: '✓ Fully compliant — all CAPEX governance gates cleared' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'NFA check (MM Policy Clause 4.2): Recurring OPEX consumables below ₹5 Cr are exempt from NFA. This spend qualifies — budgeted, annual, and below the threshold. No NFA required. ✓ PASS'
+            : 'NFA check (CAPEX Policy Clause 7.1): CAPEX NFA is mandated for spend > ₹10 Cr. At ₹6.50 Cr, this request is below the NFA trigger threshold. CER-AL-2025-045 provides the required capital sanction authority at this value band. ✓ PASS' },
+          { type: 'pass', text: isOpex
+            ? 'HSE policy compliance: Fuel handling, storage, and delivery meet the Aluminium Site Fuel Safety Standard as evidenced by the Oct 2024 HSE audit clearance. ✓ PASS'
+            : 'Competitive bidding compliance: Two empanelled vendors quoted; L1 selected on technical merit. Process meets Clause 7.1 competitive procurement requirement for CAPEX > ₹1 Cr. ✓ PASS' },
+          { type: 'pass', text: isOpex
+            ? 'MM Policy category confirmation: Spend correctly coded as OPEX – Fuels under Cost Center – Aluminium O&M. Category and account assignment are consistent with policy intent. ✓ PASS'
+            : 'HSE zero-spill policy: Drilling chemical procurement mandates zero-spill protocol certification from vendors. Vendor A holds a valid certificate (renewed Feb 2025). ✓ PASS' },
+        ],
+        insight: isOpex
+          ? 'All applicable policy clauses have been checked and cleared. No NFA is required; the HSE standard is met; the spend category and account assignment are correctly aligned. This is a low-risk, high-compliance OPEX procurement.'
+          : 'All CAPEX governance gates have been cleared. CER is active and appropriately sized. NFA is not required at this value. Competitive bidding was conducted. HSE zero-spill policy is satisfied. This CAPEX is policy-compliant across all applicable dimensions.'
+      },
+
+      // ── 7c. BUDGET VALIDATION AGENT ─────────────────────────────────────────
+      budget: {
+        icon: '💰', name: 'Budget Validation Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Budget Head',          value: 'Cost Center – Aluminium O&M (active, FY25)' },
+          { label: 'FY25 Fuel Allocation', value: '₹5.00 Cr (Finance-approved annual budget)' },
+          { label: 'YTD Actuals (Q1–Q3)',  value: '₹3.12 Cr (consumed)' },
+          { label: 'Q4 Request',           value: '₹4.20 Cr (this PR)' },
+          { label: 'Projected YTD Total',  value: '₹3.12 Cr + this request = ₹4.20 Cr net' },
+          { label: 'Remaining Headroom',   value: '₹0.80 Cr after this PR' },
+          { label: 'Budget Utilisation',   value: '84% — within Aluminium O&M acceptable band (≤ 90%)' },
+          { label: 'Budget Outcome',       value: '✓ Within allocation — no over-run' },
+        ] : [
+          { label: 'WBS Allocation',       value: '₹8.00 Cr (CER-AL-2025-045 sanctioned envelope)' },
+          { label: 'Committed to Date',    value: '₹0.00 Cr (first drawdown under this CER)' },
+          { label: 'Requested Value',      value: '₹6.50 Cr' },
+          { label: 'Remaining Headroom',   value: '₹1.50 Cr (18.75% of sanctioned envelope)' },
+          { label: 'Q4 FY25 CAPEX Util.', value: '83.1% (Aluminium entity total) — within plan' },
+          { label: 'Uncommitted Envelope', value: '₹1.50 Cr — may cover incidental drilling costs' },
+          { label: 'Budget Outcome',       value: '✓ First drawdown within sanctioned envelope — no over-run' },
+        ],
+        checks: [
+          { type: 'pass', text: isOpex
+            ? 'Budget headroom check: ₹5.00 Cr allocated for FY25 Aluminium O&M fuel. Q4 request of ₹4.20 Cr leaves ₹0.80 Cr uncommitted. Budget utilisation at 84% — within the ≤ 90% threshold for Aluminium O&M cost centres. No over-run risk. ✓ PASS'
+            : 'WBS headroom check: CER-AL-2025-045 sanctioned envelope is ₹8.00 Cr. This is the first drawdown; ₹6.50 Cr requested with ₹1.50 Cr headroom preserved. Headroom is sufficient to absorb routine incidental drilling costs. ✓ PASS' },
+          { type: 'pass', text: isOpex
+            ? 'Budget code verification: Cost Center – Aluminium O&M is active for FY25. Account assignment on the PR matches the approved budget code. No re-appropriation required. ✓ PASS'
+            : 'CAPEX utilisation context: Aluminium entity Q4 CAPEX utilisation stands at 83.1% — within the planned absorption rate. This drawdown does not create a budget overrun at the entity level. ✓ PASS' },
+        ],
+        insight: isOpex
+          ? 'Budget validation is clean. The ₹4.20 Cr fuel request is well within the ₹5.00 Cr annual allocation with ₹0.80 Cr headroom preserved. Utilisation at 84% reflects controlled spending — no reforecast or supplementary budget action is required.'
+          : 'Budget validation is clean. The ₹6.50 Cr CAPEX drawdown is the first charge against CER-AL-2025-045, leaving 18.75% headroom in the sanctioned envelope. No over-run at either the WBS or entity level. Spend is fully planned and absorbed within the Q4 CAPEX programme.'
+      },
+
+      // ── 8. COMMODITY & INDEX ANALYSIS AGENT ────────────────────────────────
+      commodity: {
+        icon: '📊', name: 'Commodity & Index Analysis Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Index 1 — LME Aluminium', value: '+4.2% QoQ · Indirect demand driver for fuel logistics' },
+          { label: 'Index 2 — Crude Oil (Brent)', value: '+6.8% QoQ · Primary fuel price driver' },
+          { label: 'Index 3 — HSD Retail (IOC)', value: '+6.1% YoY · Direct benchmark for quoted rate' },
+          { label: 'Quoted Escalation',        value: '+6.3% YoY vs FY24 contract (₹3.95 Cr → ₹4.20 Cr)' },
+          { label: 'Quoted vs HSD Index',      value: '+0.2% above HSD index — within ±1% tolerance' },
+          { label: 'Classification',           value: 'WITHIN TOLERANCE — no excess margin detected' },
+        ] : [
+          { label: 'Index 1 — LME Aluminium', value: '+3.6% QoQ · Demand driver for bauxite drilling activity' },
+          { label: 'Index 2 — Chemical Input (ICIS)', value: '+4.1% YoY · Drilling chemical cost driver' },
+          { label: 'Index 3 — Mineral / Bauxite Processing', value: '+2.9% YoY · Sector-level cost trend' },
+          { label: 'Quoted Value',             value: '₹6.50 Cr (first procurement — no prior year baseline)' },
+          { label: 'Market Benchmarking',      value: 'High-temp drilling fluid: Market range ₹5.8–7.2 Cr/lot' },
+          { label: 'Quoted vs Market Mid',     value: '₹6.50 Cr = 97% of mid-range — slight discount to market' },
+          { label: 'Specification Premium',    value: '+8% vs standard fluid — attributable to 180°C+ rating' },
+          { label: 'Classification',           value: 'ACCEPTABLE — premium is specification-driven, not vendor excess' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'Commodity benchmarking confirms that the fuel price escalation of +6.3% is almost perfectly aligned with the HSD retail index movement of +6.1% YoY. The marginal +0.2% overage is within the ±1% tolerance band and is attributable to storage and logistics surcharges — not vendor margin. LME Aluminium\'s +4.2% QoQ rise also validates the underlying demand driver for increased fuel consumption in aluminium logistics. Price is fair and index-traceable.'
+          : 'Commodity benchmarking for high-temperature drilling fluid shows the ₹6.50 Cr quote sits at 97% of the market mid-range — a slight discount. The +8% premium over standard drilling fluid is attributable entirely to the 180°C+ viscosity specification required by the AL-DR-01 bauxite geology. This is a specification-driven premium, not a vendor margin deviation. Chemical input cost inflation of +4.1% YoY (ICIS index) further validates the price environment. The specification premium is acceptable and traceable.'
+      },
+
+      // ── 9. DEVIATION DETECTION AGENT ────────────────────────────────────────
+      deviation: {
+        icon: '🔍', name: 'Deviation Detection Agent', status: 'complete',
+        rows: isOpex ? [
+          { label: 'Deviation D1',    value: 'Price escalation +6.3% YoY vs FY24 contract' },
+          { label: 'D1 Assessment',   value: 'ACCEPTABLE — within HSD index movement (+6.1% YoY); +0.2% is logistics surcharge' },
+          { label: 'D1 Risk Level',   value: 'Low' },
+          { label: 'Vendor Deviation',value: 'None — L1 empanelled vendor, rate-contracted' },
+          { label: 'Scope Deviation', value: 'None — same scope as FY24 contract' },
+          { label: 'SLA Deviation',   value: 'None — uninterrupted supply KPI maintained in FY24' },
+          { label: 'NFA Deviation',   value: 'None — below NFA threshold, policy correctly applied' },
+          { label: 'Overall Risk',    value: 'LOW — 1 acceptable, non-blocking deviation' },
+        ] : [
+          { label: 'Deviation D1',    value: 'Specification premium: +8% vs standard drilling fluid' },
+          { label: 'D1 Assessment',   value: 'ACCEPTABLE — premium attributable to 180°C+ geological requirement, not vendor excess' },
+          { label: 'D1 Risk Level',   value: 'Low — technically justified and documented' },
+          { label: 'Vendor Deviation',value: 'None — L1 selected via competitive quote from empanelled panel' },
+          { label: 'Price Deviation', value: 'None — quoted ₹6.50 Cr is below market mid-range of ₹6.70 Cr' },
+          { label: 'Scope Deviation', value: 'None — spec matches project requirement exactly' },
+          { label: 'HSE Deviation',   value: 'None — zero-spill protocol certified' },
+          { label: 'Overall Risk',    value: 'LOW — 1 acceptable, non-blocking deviation (specification premium)' },
+        ],
+        checks: [],
+        insight: isOpex
+          ? 'One deviation detected — a +6.3% price escalation over the FY24 reference. This deviation is fully attributable to HSD retail price index movement and is non-blocking. It does not represent vendor margin abuse, scope creep, or any governance lapse. All other deviation dimensions — vendor panel compliance, scope boundary, SLA terms, and NFA applicability — are clean. Risk level: Low.'
+          : 'One deviation detected — a specification premium of +8% over standard drilling fluid. This deviation is technically justified by the geological requirement for 180°C+ thermal stability at AL-DR-01 and is fully documented in the evidence chain. All other deviation dimensions — vendor selection process, absolute price vs. market, scope definition, HSE compliance — are clean. Risk level: Low. The deviation is non-blocking and acceptable for DOA recommendation.'
+      },
+
+      // ── 10. VERDICT GENERATION AGENT ────────────────────────────────────────
+      verdict: {
+        icon: '⚖', name: 'Verdict Generation Agent',
+        status: isOpex ? 'warning' : 'complete',
+        rows: isOpex ? [
+          { label: 'Verdict',             value: 'PASS-WITH-DEVIATION' },
+          { label: 'Risk Level',          value: 'Low' },
+          { label: 'Deviations',          value: '1 (D1 — price escalation, non-blocking)' },
+          { label: 'Index Check',         value: 'PASS — within HSD index tolerance' },
+          { label: 'Deviation Flag',      value: '⚠ D1 — +6.3% YoY (acceptable)' },
+          { label: 'DOA Recommendation',  value: 'Approve with deviation note on record' },
+        ] : [
+          { label: 'Verdict',             value: 'PASS' },
+          { label: 'Risk Level',          value: 'Low' },
+          { label: 'Deviations',          value: '1 (D1 — specification premium, non-blocking)' },
+          { label: 'Index Check',         value: 'PASS — quoted below market mid-range' },
+          { label: 'Deviation Flag',      value: 'D1 — +8% spec premium (justified & documented)' },
+          { label: 'DOA Recommendation',  value: 'Approve unconditionally' },
+        ],
+        checks: [],
+        insight: null,
+        verdict: isOpex ? 'warn' : 'pass',
+        narrative: isOpex
+          ? 'PR-2025-4202-AL — Fuels, RJ Aluminium Operations (₹4.20 Cr, OPEX) — is recommended for approval with deviation note. The +6.3% price escalation over FY24 is within the HSD retail index movement of +6.1% YoY and represents a logistics surcharge, not vendor margin. All policy, budget, vendor governance, HSE, and procurement process checks have passed without exception. The deviation is non-blocking and does not alter the approval recommendation. One deviation note (D1) should be placed on record for audit traceability.'
+          : 'PR-2025-4201-AL — Drilling Fluid, Aluminium Project (₹6.50 Cr, CAPEX) — is recommended for unconditional approval. The high-temperature specification premium is a geological necessity at AL-DR-01, not elective gold-plating — fully corroborated by the bauxite formation survey and vendor technical datasheet. CER-AL-2025-045 is Board-sanctioned and active with ₹1.50 Cr headroom. All CAPEX governance gates — CER, WBS, competitive bidding, NFA applicability, HSE zero-spill protocol — are cleared. The quoted price is below market mid-range. No blocking deviations. Approve unconditionally.'
+      },
+    };
+    return meta[agentId] || null;
+  }
+
+  // ── State ──
+  let agenticActive = false;
+  let agenticNodeStates = {};
+  let agentLogs = [];
+  let agenticRunBtn = null;
+  let currentSvgId = '';
+  let currentMetaPanelId = '';
+  let currentDoaTableId = '';
+
+  // ── Toggle accordion workspace body ──
+  function toggleWorkspacePanel(prKey) {
+    const body = document.getElementById('ws-body-' + prKey);
+    const chevron = document.getElementById('ws-chevron-' + prKey);
+    if (!body) return;
+    const isCollapsed = body.style.display === 'none';
+    body.style.display = isCollapsed ? '' : 'none';
+    if (chevron) chevron.style.transform = isCollapsed ? 'rotate(0deg)' : 'rotate(-90deg)';
+  }
+
+  // ── Collapse all workspace panels except the given one ──
+  function collapseOtherWorkspaces(exceptPrKey) {
+    document.querySelectorAll('[data-ws-body]').forEach(body => {
+      if (body.getAttribute('data-ws-body') !== exceptPrKey) {
+        body.style.display = 'none';
+        const chevron = document.getElementById('ws-chevron-' + body.getAttribute('data-ws-body'));
+        if (chevron) chevron.style.transform = 'rotate(-90deg)';
+      }
+    });
+  }
+
+  // ── Main entry point ──
+  function startAgenticReview(item, btn) {
+    if (agenticActive) return;
+    agenticActive = true;
+
+    agenticRunBtn = btn || null;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Running…';
+      btn.style.background = '#F3F4F6';
+      btn.style.color = '#9CA3AF';
+      btn.style.borderColor = '#D1D5DB';
+    }
+
+    const prId = item.pr;
+    const prKey = prId.replace(/[^a-z0-9]/gi, '');
+    const prData = AGENTIC_PRS[prId] || AGENTIC_PRS['PR-2025-4201'];
+    const branch = prData.branch;
+    if (prData.entity) switchEntityVP(prData.entity);
+
+    // Set per-PR element IDs
+    currentSvgId      = 'agenticSvg-' + prKey;
+    currentMetaPanelId = 'agenticMeta-' + prKey;
+    currentDoaTableId  = 'doaPanel-' + prKey;
+
+    // Collapse other open workspaces
+    collapseOtherWorkspaces(prKey);
+
+    // Create workspace panel if it doesn't exist yet
+    const container = document.getElementById('agenticWorkspacesList');
+    let panel = document.getElementById('ws-panel-' + prKey);
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'ws-panel-' + prKey;
+      panel.style.cssText = 'background:white;border:1px solid #E4E7EB;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);';
+      panel.innerHTML = `
+        <!-- Accordion header -->
+        <div onclick="toggleWorkspacePanel('${prKey}')" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #E4E7EB;background:#F8FAFC;user-select:none;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#3B82F6;flex-shrink:0;" id="ws-dot-${prKey}"></div>
+          <div style="flex:1;">
+            <span style="font-size:12px;font-weight:700;color:#111827;font-family:var(--font-mono);">${prId}</span>
+            <span style="font-size:11px;color:#6B7280;margin-left:8px;">${prData.spendType}</span>
+          </div>
+          <span id="ws-status-${prKey}" style="font-size:10px;font-weight:600;color:#3B82F6;background:#EFF6FF;padding:2px 8px;border-radius:999px;border:1px solid #BFDBFE;">Running</span>
+          <svg id="ws-chevron-${prKey}" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#6B7280" stroke-width="2" style="transition:transform 0.2s;flex-shrink:0;"><path d="M3 5l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <!-- Accordion body -->
+        <div id="ws-body-${prKey}" data-ws-body="${prKey}">
+          <div class="agentic-split">
+            <div class="agentic-left">
+              <div style="width:580px;">
+                <svg id="${currentSvgId}" width="580" height="1430" style="display:block;margin:0 auto;"></svg>
+              </div>
+            </div>
+            <div class="agentic-right" id="${currentMetaPanelId}">
+              <div style="color:var(--color-gray-400);font-size:var(--text-xs);text-align:center;padding:var(--space-6);" data-placeholder>Agent logs will appear here…</div>
+            </div>
+          </div>
+          <div id="${currentDoaTableId}" style="display:none;flex-direction:column;gap:10px;padding:16px;border-top:1px solid #E4E7EB;"></div>
+        </div>
+      `;
+      container.appendChild(panel);
+    }
+
+    // Scroll to the new panel
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+    // Reset node states
+    agentLogs = [];
+    agenticNodeStates = {};
+    NODES.forEach(n => {
+      const isInactiveBranch = (n.id === 'opex' && branch === 'capex') || (n.id === 'capex' && branch === 'opex');
+      agenticNodeStates[n.id] = isInactiveBranch ? 'inactive' : 'idle';
+    });
+
+    drawAgenticGraph(branch);
+
+    const sequence = getAgentSequence(branch);
+    runAgentSequence(sequence, branch, 0, prId);
+  }
+
+  // ── Draw the D3 graph ──
+  function drawAgenticGraph(branch) {
+    const svg = d3.select('#' + currentSvgId);
+    svg.selectAll('*').remove();
+
+    // Defs for gradients and markers
+    const defs = svg.append('defs');
+
+    // Arrow marker
+    defs.append('marker')
+      .attr('id', 'arrowEnd')
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 8)
+      .attr('refY', 0)
+      .attr('markerWidth', 6)
+      .attr('markerHeight', 6)
+      .attr('orient', 'auto')
+      .append('path')
+      .attr('d', 'M0,-5L10,0L0,5')
+      .attr('fill', '#CBD5E1');
+
+    defs.append('marker')
+      .attr('id', 'arrowEndActive')
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 8)
+      .attr('refY', 0)
+      .attr('markerWidth', 6)
+      .attr('markerHeight', 6)
+      .attr('orient', 'auto')
+      .append('path')
+      .attr('d', 'M0,-5L10,0L0,5')
+      .attr('fill', '#3B82F6');
+
+    defs.append('marker')
+      .attr('id', 'arrowEndDone')
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 8)
+      .attr('refY', 0)
+      .attr('markerWidth', 6)
+      .attr('markerHeight', 6)
+      .attr('orient', 'auto')
+      .append('path')
+      .attr('d', 'M0,-5L10,0L0,5')
+      .attr('fill', '#22C55E');
+
+    // Validation cluster background
+    const clusterG = svg.append('g').attr('class', 'cluster-group');
+    clusterG.append('rect')
+      .attr('id', 'validationCluster')
+      .attr('x', CLUSTER.x)
+      .attr('y', CLUSTER.y)
+      .attr('width', CLUSTER.width)
+      .attr('height', CLUSTER.height)
+      .attr('rx', 12)
+      .attr('fill', '#F5F3FF')
+      .attr('stroke', '#A5B4FC')
+      .attr('stroke-width', 1.5)
+      .attr('stroke-dasharray', '7,4');
+
+    clusterG.append('text')
+      .attr('x', CLUSTER.x + 12)
+      .attr('y', CLUSTER.y + 18)
+      .attr('font-size', '10')
+      .attr('font-family', 'Inter, sans-serif')
+      .attr('font-weight', '700')
+      .attr('fill', '#6366F1')
+      .attr('text-transform', 'uppercase')
+      .attr('letter-spacing', '0.08em')
+      .text('VALIDATION CLUSTER');
+
+    // Build node lookup
+    const nodeById = {};
+    NODES.forEach(n => { nodeById[n.id] = n; });
+
+    // Draw edges
+    const edgeGroup = svg.append('g').attr('class', 'edges');
+    EDGES.forEach(e => {
+      const src = nodeById[e.from];
+      const tgt = nodeById[e.to];
+      if (!src || !tgt) return;
+
+      // Calculate start and end points (bottom center of src, top center of tgt)
+      const x1 = src.cx;
+      const y1 = src.cy + NODE_H / 2;
+      const x2 = tgt.cx;
+      const y2 = tgt.cy - NODE_H / 2;
+      // (cx is already the geometric center regardless of w)
+
+      let pathD;
+      if (Math.abs(x1 - x2) < 2) {
+        // Straight vertical
+        pathD = `M${x1},${y1} L${x2},${y2}`;
+      } else {
+        // Curved path for diagonal edges
+        const midY = (y1 + y2) / 2;
+        pathD = `M${x1},${y1} C${x1},${midY} ${x2},${midY} ${x2},${y2}`;
+      }
+
+      edgeGroup.append('path')
+        .attr('class', 'graph-edge')
+        .attr('data-from', e.from)
+        .attr('data-to', e.to)
+        .attr('d', pathD)
+        .attr('fill', 'none')
+        .attr('stroke', '#CBD5E1')
+        .attr('stroke-width', 1.5)
+        .attr('marker-end', 'url(#arrowEnd)');
+    });
+
+    // Draw nodes
+    const nodeGroup = svg.append('g').attr('class', 'nodes');
+    NODES.forEach(n => {
+      const state = agenticNodeStates[n.id] || 'idle';
+      const g = nodeGroup.append('g')
+        .attr('class', 'agent-node')
+        .attr('id', 'node-' + n.id)
+        .attr('transform', `translate(${n.cx - (n.w || NODE_W)/2}, ${n.cy - NODE_H/2})`);
+
+      renderNodeRect(g, n, state);
+    });
+  }
+
+  function getNodeColors(state) {
+    switch (state) {
+      case 'running':  return { fill: '#EFF6FF', stroke: '#3B82F6', strokeW: 2 };
+      case 'complete': return { fill: '#F0FDF4', stroke: '#22C55E', strokeW: 1.5 };
+      case 'warning':  return { fill: '#FFFBEB', stroke: '#F59E0B', strokeW: 1.5 };
+      case 'inactive': return { fill: '#F1F5F9', stroke: '#E2E8F0', strokeW: 1 };
+      default:         return { fill: '#F8FAFC', stroke: '#D1D5DB', strokeW: 1 };
+    }
+  }
+
+  function renderNodeRect(g, n, state) {
+    g.selectAll('*').remove();
+
+    const nw = n.w || NODE_W;
+    const colors = getNodeColors(state);
+
+    g.append('rect')
+      .attr('width', nw)
+      .attr('height', NODE_H)
+      .attr('rx', 10)
+      .attr('fill', colors.fill)
+      .attr('stroke', colors.stroke)
+      .attr('stroke-width', colors.strokeW)
+      .style('filter', state === 'running' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.45))' : 'drop-shadow(0 1px 4px rgba(0,0,0,0.09))');
+
+    // Icon
+    g.append('text')
+      .attr('x', 12)
+      .attr('y', 28)
+      .attr('font-size', '15')
+      .text(n.icon);
+
+    // Agent name
+    const labelColor = state === 'inactive' ? '#94A3B8' : state === 'running' ? '#1D4ED8' : '#1E293B';
+    const maxChars = nw < 180 ? 16 : 24;
+    const shortLabel = n.label.length > maxChars ? n.label.substring(0, maxChars) + '…' : n.label;
+
+    g.append('text')
+      .attr('x', 33)
+      .attr('y', 25)
+      .attr('font-size', '11')
+      .attr('font-family', 'Inter, sans-serif')
+      .attr('font-weight', '700')
+      .attr('fill', labelColor)
+      .text(shortLabel);
+
+    // Purpose line (what agent does)
+    if (n.purpose && nw >= 180) {
+      const maxP = 28;
+      const shortPurpose = n.purpose.length > maxP ? n.purpose.substring(0, maxP) + '…' : n.purpose;
+      g.append('text')
+        .attr('x', 33)
+        .attr('y', 40)
+        .attr('font-size', '9')
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('fill', '#6B7280')
+        .text(shortPurpose);
+    }
+
+    // Output / state line
+    const stateLabels = { running: '⏳ Executing…', complete: '✓ Completed', warning: '⚠ Pass with deviation', idle: '○ Waiting', inactive: '— Not applicable' };
+    const stateColors = { running: '#3B82F6', complete: '#16A34A', warning: '#D97706', idle: '#9CA3AF', inactive: '#CBD5E1' };
+    const stateY = n.purpose && nw >= 180 ? 58 : 46;
+
+    g.append('text')
+      .attr('x', 12)
+      .attr('y', stateY)
+      .attr('font-size', '9')
+      .attr('font-family', 'Inter, sans-serif')
+      .attr('font-weight', '600')
+      .attr('fill', stateColors[state] || '#9CA3AF')
+      .text(stateLabels[state] || '');
+
+    // Status dot top-right
+    const dotColors = { running: '#3B82F6', complete: '#22C55E', warning: '#F59E0B', idle: '#D1D5DB', inactive: '#E5E7EB' };
+    const dotX = nw - 13;
+    g.append('circle').attr('cx', dotX).attr('cy', 13).attr('r', 5).attr('fill', dotColors[state] || '#D1D5DB');
+    if (state === 'complete') {
+      g.append('text').attr('x', dotX).attr('y', 17).attr('text-anchor', 'middle').attr('font-size', '7').attr('fill', 'white').attr('font-weight', '700').text('✓');
+    } else if (state === 'warning') {
+      g.append('text').attr('x', dotX).attr('y', 17).attr('text-anchor', 'middle').attr('font-size', '7').attr('fill', 'white').attr('font-weight', '700').text('!');
+    }
+  }
+
+  // ── Update a single node ──
+  function updateNodeState(nodeId, newState) {
+    agenticNodeStates[nodeId] = newState;
+    const nodeById = {};
+    NODES.forEach(n => { nodeById[n.id] = n; });
+    const n = nodeById[nodeId];
+    if (!n) return;
+    const g = d3.select('#' + currentSvgId + ' #node-' + nodeId);
+    renderNodeRect(g, n, newState);
+  }
+
+  // ── Update edges ──
+  function updateEdgeState(fromId, toId, state) {
+    const edgeSel = d3.select('#' + currentSvgId + ` [data-from="${fromId}"][data-to="${toId}"]`);
+    if (edgeSel.empty()) return;
+    if (state === 'active') {
+      edgeSel
+        .attr('stroke', '#3B82F6')
+        .attr('stroke-width', 2)
+        .attr('stroke-dasharray', '8,4')
+        .attr('marker-end', 'url(#arrowEndActive)')
+        .classed('flow-edge-active', true);
+    } else if (state === 'done') {
+      edgeSel
+        .attr('stroke', '#22C55E')
+        .attr('stroke-width', 1.8)
+        .attr('stroke-dasharray', null)
+        .attr('marker-end', 'url(#arrowEndDone)')
+        .classed('flow-edge-active', false);
+    }
+  }
+
+  // ── Append one agent's log entry to the right panel ──
+  function appendAgentLog(agentId, branch, isActive) {
+    const meta = getAgentMeta(agentId, branch);
+    if (!meta) return;
+
+    const panel = document.getElementById(currentMetaPanelId);
+
+    // Remove placeholder text on first real entry
+    const placeholder = panel.querySelector('[data-placeholder]');
+    if (placeholder) placeholder.remove();
+
+    // Update any previously-active entry to completed styling
+    panel.querySelectorAll('.agent-log-entry.active').forEach(el => {
+      el.classList.remove('active');
+      el.style.borderColor = '#E4E7EB';
+      el.style.background = '#FAFBFC';
+    });
+
+    // Build the entry card
+    const statusCls = meta.status === 'warning' ? 'warning' : isActive ? 'running' : 'complete';
+    const statusLabel = meta.status === 'warning' ? '⚠ Pass with Deviation' : isActive ? '⏳ Running…' : '✓ Completed';
+    const statusColor = meta.status === 'warning' ? '#D97706' : isActive ? '#3B82F6' : '#16A34A';
+
+    let inner = '';
+
+    // Rows
+    if (meta.rows && meta.rows.length) {
+      inner += '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">';
+      meta.rows.forEach(r => {
+        inner += `<div style="display:flex;gap:8px;font-size:11px;">
+          <span style="color:#6B7280;min-width:110px;flex-shrink:0;">${r.label}</span>
+          <span style="color:#111827;font-weight:500;">${r.value}</span>
+        </div>`;
+      });
+      inner += '</div>';
+    }
+
+    // Checks
+    if (meta.checks && meta.checks.length) {
+      inner += '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">';
+      meta.checks.forEach(c => {
+        const icons = { pass: '✅', warn: '⚠️', fail: '❌' };
+        inner += `<div style="font-size:11px;color:#374151;display:flex;gap:6px;align-items:flex-start;">
+          <span style="flex-shrink:0;">${icons[c.type] || '✅'}</span>
+          <span>${c.text}</span>
+        </div>`;
+      });
+      inner += '</div>';
+    }
+
+    // Insight
+    if (meta.insight) {
+      inner += `<div style="font-size:11px;color:#4338CA;background:#EEF2FF;border-radius:6px;padding:6px 8px;margin-top:4px;">
+        <strong style="display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;">Agent Insight</strong>
+        ${meta.insight}
+      </div>`;
+    }
+
+    // Verdict
+    if (meta.verdict) {
+      const verdictLabels = { pass: '✅ PASS', warn: '⚠️ PASS-WITH-DEVIATION' };
+      const verdictBg = meta.verdict === 'warn' ? '#FFFBEB' : '#F0FDF4';
+      const verdictBorder = meta.verdict === 'warn' ? '#FDE68A' : '#BBF7D0';
+      inner += `<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:${verdictBg};border:1.5px solid ${verdictBorder};">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${verdictLabels[meta.verdict]}</div>
+        <div style="font-size:11px;color:#374151;line-height:1.5;">${meta.narrative}</div>
+      </div>`;
+    }
+
+    const div = document.createElement('div');
+    div.className = 'agent-log-entry' + (isActive ? ' active' : '');
+    div.style.cssText = `border:1.5px solid ${isActive ? '#3B82F6' : '#E4E7EB'};border-radius:10px;padding:10px 12px;background:${isActive ? '#EFF6FF' : '#FAFBFC'};flex-shrink:0;transition:all 0.3s;`;
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:${inner ? '8px' : '0'};">
+        <span style="font-size:16px;">${meta.icon}</span>
+        <div style="flex:1;">
+          <div style="font-size:12px;font-weight:700;color:#111827;">${meta.name}</div>
+          <span style="font-size:10px;font-weight:600;color:${statusColor};">${statusLabel}</span>
+        </div>
+      </div>
+      ${inner}
+    `;
+
+    panel.appendChild(div);
+    // Auto-scroll to bottom
+    panel.scrollTop = panel.scrollHeight;
+  }
+
+  // ── Stop all flowing edge animations ──
+  function stopAllEdgeAnimations() {
+    d3.select('#' + currentSvgId).selectAll('.flow-edge-active').each(function() {
+      const el = d3.select(this);
+      el.attr('stroke-dasharray', null)
+        .attr('stroke', '#22C55E')
+        .attr('stroke-width', 1.8)
+        .attr('marker-end', 'url(#arrowEndDone)')
+        .classed('flow-edge-active', false);
+    });
+  }
+
+  // ── Agent sequence runner ──
+  function runAgentSequence(sequence, branch, idx, prId) {
+    if (idx >= sequence.length) {
+      stopAllEdgeAnimations();
+      // Update header dot and status badge to completed
+      const prKey = (prId||'').replace(/[^a-z0-9]/gi,'');
+      const dot = document.getElementById('ws-dot-' + prKey);
+      const badge = document.getElementById('ws-status-' + prKey);
+      if (dot) dot.style.background = '#16A34A';
+      if (badge) { badge.textContent = 'Completed'; badge.style.background = '#F0FDF4'; badge.style.color = '#16A34A'; badge.style.borderColor = '#86EFAC'; }
+      if (agenticRunBtn) {
+        agenticRunBtn.textContent = 'Completed ✓';
+        agenticRunBtn.style.background = '#F0FDF4';
+        agenticRunBtn.style.color = '#16A34A';
+        agenticRunBtn.style.borderColor = '#86EFAC';
+      }
+      agenticActive = false;
+      setTimeout(() => showDoaSummaryTable(prId), 700);
+      return;
+    }
+
+    const agentId = sequence[idx];
+    const nodeById = {};
+    NODES.forEach(n => { nodeById[n.id] = n; });
+
+    // Set previous agent as complete/warning and add completed log entry
+    if (idx > 0) {
+      const prevId = sequence[idx - 1];
+      const prevMeta = getAgentMeta(prevId, branch);
+      const finalState = (prevMeta && prevMeta.status === 'warning') ? 'warning' : 'complete';
+      updateNodeState(prevId, finalState);
+
+      // Mark edges from previous → current as done
+      EDGES.filter(e => e.to === agentId && e.from === prevId).forEach(e => {
+        updateEdgeState(e.from, e.to, 'done');
+      });
+      // Convergence edges at consolidation
+      if (agentId === 'consolidation') {
+        EDGES.filter(e => e.to === 'consolidation').forEach(e => {
+          updateEdgeState(e.from, e.to, 'done');
+        });
+      }
+      // Convergence edges at commodity (from cluster)
+      if (agentId === 'commodity') {
+        EDGES.filter(e => e.to === 'commodity').forEach(e => {
+          updateEdgeState(e.from, e.to, 'done');
+        });
+      }
+
+    }
+
+    // Set current agent running
+    updateNodeState(agentId, 'running');
+
+    // Activate incoming edges
+    EDGES.filter(e => e.to === agentId).forEach(e => {
+      if (agenticNodeStates[e.from] === 'complete' || agenticNodeStates[e.from] === 'warning') {
+        updateEdgeState(e.from, e.to, 'active');
+      }
+    });
+
+    // Append log entry for this agent
+    appendAgentLog(agentId, branch, true);
+
+    // Scroll graph panel to current node
+    const n = nodeById[agentId];
+    if (n) {
+      const svgEl = document.getElementById(currentSvgId);
+      const leftPanel = svgEl ? svgEl.closest('.agentic-left') : null;
+      if (leftPanel) leftPanel.scrollTop = Math.max(0, n.cy - 220);
+    }
+
+    const delay = 2000;
+    setTimeout(() => runAgentSequence(sequence, branch, idx + 1, prId), delay);
+  }
+
+  // ── Submit DoA decision → localStorage (read by approval-queue.html) ──
+  function submitDoaDecision(btn, prNo) {
+    const form = btn.closest('.doa-decision-form');
+    const selected = form.querySelector('input[name="doaDecision-' + prNo.replace(/[^a-z0-9]/gi,'') + '"]:checked');
+    const comment = form.querySelector('textarea').value.trim();
+    if (!selected) { alert('Please select a decision before submitting.'); return; }
+
+    const decisionMap = { approve: 'Approved', reject: 'Rejected', hold: 'Put on Hold', inreview: 'In-Review' };
+    const decision = decisionMap[selected.value] || selected.value;
+
+    // Persist for approval-queue.html to read
+    const existing = JSON.parse(localStorage.getItem('doaDecisions') || '{}');
+    existing[prNo] = { decision, comment, time: new Date().toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) };
+    localStorage.setItem('doaDecisions', JSON.stringify(existing));
+
+    // Update status tag on the submitted PR card
+    const statusTag = document.querySelector(`[data-pr-status="${prNo}"]`);
+    if (statusTag) {
+      const tagColors = {
+        'Approved':    'background:#F0FDF4;color:#16A34A;border-color:#86EFAC;',
+        'Rejected':    'background:#FEF2F2;color:#DC2626;border-color:#FCA5A5;',
+        'Put on Hold': 'background:#FFFBEB;color:#D97706;border-color:#FDE68A;',
+        'In-Review':   'background:#EFF6FF;color:#2563EB;border-color:#BFDBFE;',
+      };
+      const style = tagColors[decision] || tagColors['In-Review'];
+      statusTag.style.cssText = `display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap;${style}`;
+      statusTag.textContent = decision;
+    }
+
+    // Show confirmation inline
+    form.innerHTML = `<div style="padding:10px 14px;border-radius:8px;background:#F0FDF4;border:1.5px solid #86EFAC;font-size:12px;font-weight:600;color:#15803D;">
+      ✓ <strong>${decision}</strong> recorded for ${prNo}. Approval Queue updated.
+    </div>`;
+  }
+
+  // ── Show DOA decision panel — one card per PR inside its own workspace ──
+  function showDoaSummaryTable(prId) {
+    const prKey = (prId||'').replace(/[^a-z0-9]/gi,'');
+    const doaPanel = document.getElementById('doaPanel-' + prKey);
+    if (!doaPanel) return;
+    doaPanel.innerHTML = '';
+
+    const prMeta = {
+      'PR-2025-4201':    { desc: 'O&M Services – RJ Pipeline (Annual)',             verdict: '⚠️ PASS-WITH-DEVIATION', verdictColor: '#D97706' },
+      'PR-2025-4202':    { desc: 'Mechanical CAPEX – Oil Pipeline Pumping Facilities', verdict: '✅ PASS',              verdictColor: '#16A34A' },
+      'PR-2025-4201-AL': { desc: 'Drilling Fluid – Aluminium Project',              verdict: '✅ PASS',              verdictColor: '#16A34A' },
+      'PR-2025-4202-AL': { desc: 'Fuels – RJ Aluminium Operations',                 verdict: '⚠️ PASS-WITH-DEVIATION', verdictColor: '#D97706' },
+    };
+    const row = prMeta[prId] || prMeta['PR-2025-4201'];
+
+    const card = document.createElement('div');
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:#111827;">${prId}</span>
+          <span style="font-size:11px;color:#6B7280;margin-left:8px;">${row.desc}</span>
+        </div>
+        <span style="margin-left:auto;font-size:12px;font-weight:700;color:${row.verdictColor};">${row.verdict}</span>
+      </div>
+      <div class="doa-decision-form">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;padding:6px 12px;border:1.5px solid #86EFAC;border-radius:8px;background:#F0FDF4;color:#15803D;">
+            <input type="radio" name="doaDecision-${prKey}" value="approve" style="accent-color:#16A34A;"> Approve
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;padding:6px 12px;border:1.5px solid #FCA5A5;border-radius:8px;background:#FEF2F2;color:#DC2626;">
+            <input type="radio" name="doaDecision-${prKey}" value="reject" style="accent-color:#DC2626;"> Reject
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;padding:6px 12px;border:1.5px solid #FDE68A;border-radius:8px;background:#FFFBEB;color:#D97706;">
+            <input type="radio" name="doaDecision-${prKey}" value="hold" style="accent-color:#D97706;"> Hold
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;padding:6px 12px;border:1.5px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#2563EB;">
+            <input type="radio" name="doaDecision-${prKey}" value="inreview" style="accent-color:#2563EB;"> In-Review
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <textarea rows="2" style="flex:1;box-sizing:border-box;font-size:12px;border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;resize:none;font-family:Inter,sans-serif;outline:none;" onfocus="this.style.borderColor='#3B82F6'" onblur="this.style.borderColor='#D1D5DB'">Reviewed</textarea>
+          <button onclick="submitDoaDecision(this, '${prId}')" style="font-size:12px;font-weight:700;padding:7px 18px;border-radius:8px;border:none;background:#00338D;color:white;cursor:pointer;white-space:nowrap;flex-shrink:0;">Submit Decision</button>
+        </div>
+      </div>
+    `;
+    doaPanel.appendChild(card);
+    doaPanel.style.display = 'flex';
+  }
+
+  // ── Sidebar toggle ──
+  document.getElementById('sidebarToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+  });
+
+</script>
+<style>
+.sidebar-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.sidebar-logout-btn:hover {
+  background: rgba(220, 53, 69, 0.2);
+  border-color: rgba(220, 53, 69, 0.5);
+  color: #fff;
+}
+</style>
+<script>
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = 'login.html';
+  }
+}
+</script>
+</body>
+</html>
